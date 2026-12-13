@@ -1,75 +1,85 @@
-# LAST BENCHERS 🎓📖
+<div align="center">
 
-**3D Exam Hall Heist Game** — Cheat. Whisper. Survive.
+# 🎓 LAST BENCHERS
 
-Ek creepy exam hall, ek Invigilator jiske paas super-hearing aur laser nazar hai,
-aur tu — jo farre (cheat slips) pass karna chahta hai bina pakde gaye.
+### *Exam Hall Heist — Cheat. Whisper. Survive.*
 
-**Three.js** (real WebGL 3D) pe bana hua — low-end friendly, fully offline.
+**A 3D stealth-comedy game** — har student ka sapna aur darr, ek game me.
+
+![Version](https://img.shields.io/badge/version-1.0.0-gold) ![Platform](https://img.shields.io/badge/platform-Android-green) ![Mode](https://img.shields.io/badge/mode-Offline%20Endless-blue) ![Engine](https://img.shields.io/badge/engine-Three.js%20WebGL-orange)
+
+[📥 Download APK](apk/Last-Benchers-v1.0.0.apk) • [🎮 Gameplay](#-gameplay) • [🕹️ Controls](#️-controls) • [🗺️ Roadmap](#️-roadmap)
+
+</div>
+
+---
+
+## 📖 About
+
+Ek creepy exam hall. Ek Invigilator jiske paas **super-hearing** aur **laser nazar** hai. Aur tu —
+jo bench se uth kar **farre (cheat slips)** pass karna chahta hai bina pakde gaye.
+
+Pakde gaye toh seedha **RUSTICATED**. 💀
+
+> 🌍 Concept jo duniya ke har student se relate hota hai — school, college, coaching, sab ne yahi dar mehsoos kiya hai.
+
+## ✨ Features
+
+| | Feature |
+|---|---|
+| ♾️ | **Endless Mode** — period clear karo, agla period aur mushkil. Kabhi khatam nahi hota |
+| 👩‍🏫 | **AI Invigilator** — vision cone, super hearing, investigate & warning system |
+| 🎤 | **Mic Gameplay** — mic on karo to asli shor teacher sunegi. Whisper karna seekho! |
+| 🎁 | **Power-ups** — 👓 Chashma (nazar kam), ⚡ Energy (speed x2), 🧢 Chuppi cap (shor chhupo) |
+| 🎲 | **Random Events** — STRICT PRINCIPAL, SURPRISE TEST, FREE PERIOD |
+| 📄 | **Distraction System** — paper phenk ke teacher ka dhyan bhatkao |
+| 🏆 | **High Score** — jitne periods clear, utna bada legend |
+| 🪶 | **Low-End Friendly** — 3-4GB RAM phones pe makkhan, fully offline |
 
 ## 🎮 Gameplay
 
-- **♾️ ENDLESS MODE:** period clear karo = agla period shuru — teacher tez, time kam, zyada farre. Kabhi khatam nahi hota. High score banao!
-- **🎁 Power-ups:** 👓 Chashma (teacher ki nazar kamzor), ⚡ Energy drink (likhne speed x2), 🧢 Chuppi cap (shor nahi sunegi)
-- **🎲 Random events har period:** STRICT PRINCIPAL (teacher 30% fast), SURPRISE TEST (extra farra), FREE PERIOD (easy)
-- 3+ **farre (cheat slips)** dhoondo aur sahabatchi ke bench pe pass karo
-- Apni seat pe baithe **answer sheet bharo** (100%)
-- Teacher ke **vision cone** (floor pe dikhta hai) me mat ruko — 2 warnings = **RUSTICATED**
-- Farra haath me ho aur teacher dekh le = **instant caught**
-- **Noise meter** — daudne se shor hota hai, teacher investigate karti hai
-- 🎤 **Mic mode** — asli shor (chillana) game me sunai dega teacher ko! Whisper karna seekho
-- 📄 Paper phenk ke teacher ka dhyan bhatkao
-- 3 minute ka exam — bell bajne se pehle sab complete karo
-
-## ▶️ Browser me turant khelo
-
-`www/index.html` kisi browser me kholo (Chrome recommended). Bas.
-
-Ya local server se:
-
-```bash
-cd www
-python3 -m http.server 8080
-# phir http://localhost:8080 kholo
-```
-
-## 📱 Android APK banana (real installable game)
-
-**Requirements:** [Node.js](https://nodejs.org) + [Android Studio](https://developer.android.com/studio)
-
-```bash
-npm install
-npx cap add android
-npx cap open android
-```
-
-Android Studio khulne ke baad:
-**Build > Build Bundle(s)/APK(s) > Build APK(s)**
-
-APK yahan milega: `android/app/build/outputs/apk/debug/app-debug.apk`
-
-Is APK ko phone me install karo — done, **real game** 🎮
-
-> Mic permission ke liye Android Studio me `android/app/src/main/AndroidManifest.xml` me ye line add karo
-> (optional hai — bina mic bhi game fully chalega):
-> ```xml
-> <uses-permission android:name="android.permission.RECORD_AUDIO" />
-> ```
+1. 📜 Apni seat se uth kar **farre** dhoondo (glowing markers dhundo)
+2. 🤝 Sahabatchi ke bench pe **farre pass karo** (har period me zyada chahiye)
+3. 📝 Apni seat pe baithe **answer sheet bharo** (100%)
+4. 👁️ Teacher ke **vision cone** (floor pe dikhta hai) me mat ruko — 2 warnings = RUSTICATED
+5. 🔊 **Noise meter** dhyan se dekho — daudna, chillana sab teacher sun leti hai
+6. 🔔 Bell bajne se pehle sab complete karo!
 
 ## 🕹️ Controls
 
 | Action | Phone | PC |
 |---|---|---|
-| Chalna | Left side joystick | WASD / Arrows |
+| Chalna | Left joystick | WASD / Arrows |
 | Camera | Right side drag | Mouse drag |
-| Action (Grab/Give/Write) | Golden button | E |
+| Action (Grab / Give / Write) | Golden button | E |
 | Paper throw | Paper button | T |
+
+## 📥 Install
+
+1. Upar **Download APK** pe click karo (`Last-Benchers-v1.0.0.apk`)
+2. Phone me kholo → **"Install from unknown sources"** allow karo
+3. Bas — game ready! 🎉
+
+*Requirements: Android 7.0+ | ~10MB space | No internet needed*
 
 ## 🗺️ Roadmap
 
-- **v2 — Multiplayer:** 10 players + 1 real Invigilator (Colyseus/WebSocket server + proximity voice chat via WebAudio/WebRTC). Game code already modular hai — network layer plug karna baaki hai.
-- More maps: college lab, board exam center
-- Power-ups: chashma ( Teacher ko dhundhla karo), proxy attendance
+- [ ] 🌐 **Online Multiplayer** — 10 players + real Invigilator, matchmaking (Free Fire style)
+- [ ] 🎙️ **Proximity Voice Chat** — fusfusakar baat karo, tez bola toh teacher sun legi
+- [ ] 🏫 New maps — college lab, board exam center, coaching institute
+- [ ] 👓 More power-ups & events
+
+## ⚠️ Source Code
+
+Is game ka source code **proprietary** hai aur is repository me included **nahi** hai.
+Sirf game ki janakari aur installable APK yahan available hai.
 
 ---
-Made with ❤️ for every backbencher out there.
+
+<div align="center">
+
+**© Nitin-Linux — All Rights Reserved**
+
+Made with 🎮 for every backbencher out there
+
+</div>
