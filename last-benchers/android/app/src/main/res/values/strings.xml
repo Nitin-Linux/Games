@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Last Benchers</string>
+    <string name="title_activity_main">Last Benchers</string>
+    <string name="package_name">com.lastbenchers.game</string>
+    <string name="custom_url_scheme">com.lastbenchers.game</string>
+</resources>
