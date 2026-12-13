@@ -2,18 +2,29 @@
 
 # 🕹️ Nitin's Games Hub
 
-**Original games, built from scratch.** Download. Install. Khelo.
+**Original 3D games, built from scratch.** Download. Install. Khelo.
 
 ---
 
-## 🎮 Featured: LAST BENCHERS
+## ⚔️ RAMAYANA: YUDDHKAAND
 
-*3D Exam Hall Heist — Cheat. Whisper. Survive.*
+*Lanka ka Yuddh — Teer. Gada. Divya Astras.*
 
-Har student ne teacher se bachne ka dar mehsoos kiya hai — ye us darr ka game hai.
-Endless periods, AI Invigilator, mic-based gameplay, aur bilkul low-end friendly.
+Rama bano, rakshasa waves ka vinash karo, divya astron se Ravana ka saamna karo.
+Endless waves • Ravana boss • Agneyastra, Vayavastra, Brahmastra • Low-end friendly.
 
-**[👉 Game ki puri janakari + APK download yahan](last-benchers/)**
+**[👉 Game ki janakari + APK download](ramayana-yuddh/)**
+
+---
+
+## 🎓 LAST BENCHERS
+
+*Exam Hall Heist — Cheat. Whisper. Survive.*
+
+Teacher ki nazar, super-hearing, aur farre pass karne ka dhaasu 3D khel.
+Endless periods • Mic gameplay • Power-ups.
+
+**[👉 Game ki janakari + APK download](last-benchers/)**
 
 ---
 
