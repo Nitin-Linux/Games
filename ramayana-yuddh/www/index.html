@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1f1208">
+<title>RAMAYANA: YUDDHKAAND</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="vignette"></div>
+  <div id="danger"></div>
+  <div id="topbar">
+    <div id="wave">🌅 WAVE 1</div>
+    <div id="score">0</div>
+  </div>
+  <div id="meters">
+    <div class="meter"><span class="mlabel">HP</span><div class="mtrack"><div id="hpBar" class="mfill green"></div></div></div>
+    <div class="meter"><span class="mlabel">DHARMA</span><div class="mtrack"><div id="dhBar" class="mfill gold"></div></div></div>
+  </div>
+  <div id="bossWrap" class="hidden"><span>👑 RAVANA</span><div class="mtrack"><div id="bossBar" class="mfill red"></div></div></div>
+  <div id="toast"></div>
+  <div id="weapon">🏹 TEER-KAMAAN</div>
+  <div id="stickBase"><div id="stickKnob"></div></div>
+  <button id="fire" class="gbtn big">🏹</button>
+  <button id="melee" class="gbtn">🔱</button>
+  <button id="swap" class="gbtn small">🔄</button>
+  <button id="pw1" class="pwbtn">🔥</button>
+  <button id="pw2" class="pwbtn">🌪️</button>
+  <button id="pw3" class="pwbtn">✨</button>
+</div>
+
+<div id="menu">
+  <div id="menuCard">
+    <h1>रामायण<span>: YUDDHKAAND</span></h1>
+    <p class="tag">Lanka ka Yuddh — Teer. Gada. Divya Astras.</p>
+    <div class="rules">
+      <p>🏹 <b>TEER-KAMAAN:</b> Fire dabake rakho = charge, chhodo = divine arrow (auto-aim)</p>
+      <p>🔱 <b>GADA:</b> Paas ke rakshason pe bhaari prahar</p>
+      <p>🔥 <b>AGNEYASTRA</b> (30 dharma): agni ka teer — blast</p>
+      <p>🌪️ <b>VAYAVASTRA</b> (50 dharma): vayu ka chakkar — sab ud jaate hain</p>
+      <p>✨ <b>BRAHMASTRA</b> (100 dharma): sarvanaashak devatastra</p>
+      <p>👹 Rakshasa waves badhte rahenge — har 5th wave pe <b>RAVANA</b> 👑</p>
+      <p>🕉️ Rakshasa maaro = <b>DHARMA</b> badhta hai = astras unlock</p>
+    </div>
+    <button id="playBtn">युद्ध SHURU KARO ⚔️</button>
+    <p class="hint">Touch: left joystick = chalna, right drag = aim | PC: WASD + Space (teer) + E (gada) + Q (swap) + 1/2/3 (astras)</p>
+  </div>
+</div>
+
+<div id="over" class="hidden">
+  <div id="overCard">
+    <h1 id="overTitle">VEERGATI</h1>
+    <p id="overSub"></p>
+    <p id="finalScore"></p>
+    <button id="restartBtn">PHIR SE YUDDH 🔁</button>
+  </div>
+</div>
+
+<script src="js/audio.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./js/three.module.js"
+  }
+}
+</script>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

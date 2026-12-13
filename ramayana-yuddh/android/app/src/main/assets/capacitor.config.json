@@ -1,0 +1,11 @@
+{
+	"appId": "com.ramayana.yuddh",
+	"appName": "Ramayana Yuddhkaand",
+	"webDir": "www",
+	"android": {
+		"allowMixedContent": false
+	},
+	"server": {
+		"androidScheme": "https"
+	}
+}
