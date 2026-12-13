@@ -18,17 +18,6 @@ Nag-varsha tak — sab super chalao. Best of 3 • 3 AI levels • 60 FPS Skia r
 
 ---
 
-## 🏹 RAMAYANA: YUDDHKAAND
-
-*Lanka ka Yuddh — Teer. Gada. Divya Astras.*
-
-Rama bano, rakshasa waves ka vinash karo, divya astron se Ravana ka saamna karo.
-Endless waves • Ravana boss • Agneyastra, Vayavastra, Brahmastra • Low-end friendly.
-
-**[👉 Game ki janakari + APK download](ramayana-yuddh/)**
-
----
-
 ## 🎓 LAST BENCHERS
 
 *Exam Hall Heist — Cheat. Whisper. Survive.*
