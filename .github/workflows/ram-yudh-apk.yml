@@ -44,7 +44,7 @@ jobs:
         working-directory: ram-yudh/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
 
       - name: Collect APK
         run: |
@@ -65,11 +65,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin main || true
+          git stash -u || true
           git add ram-yudh/apk
           if git diff --cached --quiet; then
             echo "No APK changes to commit"
           else
             git commit -m "RAM YUDH APK (CI auto-build)"
+            git fetch origin main
+            git rebase origin/main
             git push
           fi
