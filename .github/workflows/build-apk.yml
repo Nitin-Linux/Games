@@ -17,6 +17,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        working-directory: last-benchers
+        run: npm install --no-audit --no-fund
+
+      - name: Sync Capacitor
+        working-directory: last-benchers
+        run: npx cap sync android
+
       - name: Build debug APK
         working-directory: last-benchers/android
         run: |
