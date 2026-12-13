@@ -2,11 +2,23 @@
 
 # 🕹️ Nitin's Games Hub
 
-**Original 3D games, built from scratch.** Download. Install. Khelo.
+**Original games, built from scratch.** Download. Install. Khelo.
 
 ---
 
-## ⚔️ RAMAYANA: YUDDHKAAND
+## ⚔️ RAM YUDH
+
+*Ek Maidan. Do Yodha. Dus Shir Ka Ravan.*
+
+**1v1 Divine Fighting Game** — 8 Ramayana yodha chuno (Ram, Hanuman, Lakshman, Sugriv,
+Vibhishan, Meghnad, Ravan, Kumbhkarn), SHAKTI meter bharo, aur Brahmastra se
+Nag-varsha tak — sab super chalao. Best of 3 • 3 AI levels • 60 FPS Skia rendering.
+
+**[👉 Game ki janakari + APK download](ram-yudh/)**
+
+---
+
+## 🏹 RAMAYANA: YUDDHKAAND
 
 *Lanka ka Yuddh — Teer. Gada. Divya Astras.*
 

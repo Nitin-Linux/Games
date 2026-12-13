@@ -1,0 +1,74 @@
+name: RAM YUDH — APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ram-yudh/**'
+      - '.github/workflows/ram-yudh-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ram-yudh/package-lock.json
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        working-directory: ram-yudh
+        run: npm ci
+
+      - name: Generate native Android project
+        working-directory: ram-yudh
+        run: npx expo prebuild -p android --no-install
+
+      - name: Build APK (debug-signed, installable)
+        working-directory: ram-yudh/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Collect APK
+        run: |
+          mkdir -p ram-yudh/apk
+          VERSION=$(cat ram-yudh/VERSION | tr -d '[:space:]')
+          cp ram-yudh/android/app/build/outputs/apk/debug/app-debug.apk \
+             "ram-yudh/apk/RAM-YUDH-${VERSION}.apk"
+          ls -la ram-yudh/apk/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ram-yudh-apk
+          path: ram-yudh/apk/*.apk
+          if-no-files-found: error
+
+      - name: Commit APK into repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ram-yudh/apk
+          if git diff --cached --quiet; then
+            echo "No APK changes to commit"
+          else
+            git commit -m "RAM YUDH APK (CI auto-build)"
+            git push
+          fi
