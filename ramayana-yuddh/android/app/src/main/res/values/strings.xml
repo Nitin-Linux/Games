@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">Ramayana Yuddhkaand</string>
-    <string name="title_activity_main">Ramayana Yuddhkaand</string>
-    <string name="package_name">com.ramayana.yuddh</string>
-    <string name="custom_url_scheme">com.ramayana.yuddh</string>
-</resources>
