@@ -40,17 +40,17 @@ jobs:
         working-directory: ram-yudh
         run: npx expo prebuild -p android --no-install
 
-      - name: Build APK (debug-signed, installable)
+      - name: Build APK (release, debug-signed, installable)
         working-directory: ram-yudh/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
 
       - name: Collect APK
         run: |
           mkdir -p ram-yudh/apk
           VERSION=$(cat ram-yudh/VERSION | tr -d '[:space:]')
-          cp ram-yudh/android/app/build/outputs/apk/debug/app-debug.apk \
+          cp ram-yudh/android/app/build/outputs/apk/release/app-release.apk \
              "ram-yudh/apk/RAM-YUDH-${VERSION}.apk"
           ls -la ram-yudh/apk/
 
@@ -65,6 +65,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main || true
           git add ram-yudh/apk
           if git diff --cached --quiet; then
             echo "No APK changes to commit"
