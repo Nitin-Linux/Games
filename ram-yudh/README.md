@@ -4,12 +4,12 @@
 
 ### *Ek Maidan. Do Yodha. Dus Shir Ka Ravan.*
 
-**1v1 Divine Fighting Game** — 8 Ramayana yodha, SHAKTI meter, Brahmastra,
-Nagpasha, Maha Slam — ek dam filmi, ek dum dhaasu.
+**A 1v1 divine fighting game** — Ramayana ke 8 maha-yodha, SHAKTI meter,
+aur divya astron ka toofan. 🏹🔨🐍
 
-![Version](https://img.shields.io/badge/version-1.0.0-gold) ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS-green) ![Mode](https://img.shields.io/badge/mode-1v1%20Best%20of%203-blue) ![Engine](https://img.shields.io/badge/engine-Expo%20%2B%20React%20Native%20Skia-orange) ![License](https://img.shields.io/badge/license-MIT-purple)
+![Version](https://img.shields.io/badge/version-1.0.0-gold) ![Platform](https://img.shields.io/badge/platform-Android-green) ![Mode](https://img.shields.io/badge/mode-1v1%20Best%20of%203-blue) ![Engine](https://img.shields.io/badge/engine-Expo%20%2B%20Skia%2060FPS-orange)
 
-[📥 Download APK](apk/) • [⚔️ Roster](#%EF%B8%8F-8-yodha-roster) • [🎮 Controls](#-controls) • [🛠️ Build from Source](#%EF%B8%8F-build-from-source)
+[📥 Download APK](apk/RAM-YUDH-v1.0.0.apk) • [⚔️ 8 Yodha Roster](#%EF%B8%8F-8-yodha-roster) • [🕹️ Controls](#%EF%B8%8F-controls) • [🗺️ Roadmap](#%EF%B8%8F-roadmap)
 
 </div>
 
@@ -17,15 +17,28 @@ Nagpasha, Maha Slam — ek dam filmi, ek dum dhaasu.
 
 ## 📖 About
 
-Sansad Showdown jaisa fighting formula, par Ramayana ke rang mein:
-**APNA YODHA chuno, VIRUDDHA chuno — aur Lanka ke maidan mein takkar do.**
+Lanka ka maidan. Jalta sooraj. Aur tera yodha — **koi bhi**.
 
-Har yodha ka apna hathiyar, apni chal, aur apna divya astra. Shakti meter
-bharo (maar-khayi se), aur jab poori ho — **SUPER** chalao: Rama ka
-Brahmastra, Hanuman ka Maha Slam, Meghnad ka Nag-varsha...
+Fightkaro jaisa fighting formula, par Ramayana ke rang mein: **APNA YODHA**
+chuno, **VIRUDDHA** chuno, aur best-of-3 yudh lado. Har yodha ka apna
+hathiyar, apni chal, apna divya astra. SHAKTI meter bharo (maar-khayi se),
+aur 100 pe chalao **SUPER** — Rama ka Brahmastra, Hanuman ka Maha Slam,
+Meghnad ka Nag-varsha... 😈
 
-Best of 3 rounds. 99 second timer. Block karo, jump maro, jhuk ke bacho.
-Maharathi difficulty pe AI taangon ke neeche zameen kheench dega.
+> 🌍 Ramayana ka har maha-patra ek fighter ban gaya — koi bhi kisi se lad sakta hai.
+
+## ✨ Features
+
+| | Feature |
+|---|---|
+| 🥊 | **Best of 3** — 99 second timer, timeout pe zyada HP wala jeeta |
+| ⚡ | **SHAKTI Meter** — maaro ya khao, meter bharo; 50 pe Special, **100 pe SUPER** |
+| 🛡️ | **Block System** — 78% damage kam (par Brahmastra block nahi hota!) |
+| 🤖 | **3 AI Levels** — YODHA / VEER / MAHARATHI (Maharathi pe AI teleport bhi karta hai) |
+| 👹 | **Ravana Phase-2** — 50% HP pe enrage: "RAVAN KRODHIT!", fire rain, double speed |
+| 🔥 | **Full Juice** — particles, screen shake, slow-mo KOs, damage numbers, haptics |
+| 🌆 | **Lanka Maidan** — burning sun, golden towers, floating embers (sab vector art) |
+| 🪶 | **Low-End Friendly** — Skia GPU rendering, 60 FPS target, ~20MB APK |
 
 ## ⚔️ 8 Yodha Roster
 
@@ -41,52 +54,40 @@ Maharathi difficulty pe AI taangon ke neeche zameen kheench dega.
 | 8 | **KUMBHKARN** 🗿 | Giant Danda (1.45× bada) | Ground Stomp | **Maharoudra** — 32 dmg ka bhumkamp |
 
 **Koi bhi kisi se lad sakta hai.** Ram vs Kumbhkarn? Hanuman vs Meghnad?
-Ho sakta hai. 😈
+Ho sakta hai. 🔥
 
-## ✨ Features
+## 🕹️ Controls
 
-- 🥊 **Best-of-3 rounds** — 99s timer, timeout pe zyada HP jeeta
-- ⚡ **SHAKTI meter** — maaro ya khao, meter bharo; 100 pe SUPER ready
-- 🛡️ **Block** — 78% damage kam (Brahmastra ko block nahi hota!)
-- 🤖 **3 AI levels** — YODHA / VEER / MAHARATHI (Maharathi pe Ravan teleport + phase-2 rage)
-- 🔥 **Juice** — particles, screen shake, slow-mo KOs, damage numbers, haptics
-- 🌆 **Lanka maidan** — burning sun, golden towers, floating embers (parallax, sab vector art)
-- 📱 **60 FPS target** — Skia canvas rendering, low-end friendly
-
-## 🎮 Controls
-
-| Input | Action |
+| Action | Phone |
 |---|---|
-| Left side **drag ◄ ►** | Chalna |
-| Left **flick up** | Jump |
-| Left **hold down** | Block |
-| Right **⚔ button** | Attack (teer / gada / talwar...) |
-| Right **🔥 button** | SHAKTI — 50+ pe Special, **100 pe SUPER** |
-| Top-right **II** | Pause / Menu |
+| Chalna | Left side **drag ◄ ►** |
+| Jump | Left side **flick up** |
+| Block | Left side **hold down** |
+| Attack | Right **⚔ button** (teer / gada / talwar...) |
+| Special / Super | Right **🔥 button** (100 SHAKTI pe SUPER ready!) |
+| Pause | Top-right **II** |
 
-> 📱 Landscape mode required (auto-lock).
+> 📱 Landscape mode required (auto-lock hota hai).
 
-## 🛠️ Build from Source
+## 📥 Install
 
-Poora source isi folder mein hai (Expo + React Native + Skia).
+1. Upar **Download APK** pe click karo (`RAM-YUDH-v1.0.0.apk`)
+2. Phone me kholo → **"Install from unknown sources"** allow karo
+3. Bas — yudh shuru! 🚩
 
-```bash
-cd ram-yudh
-npm install
-npx expo start              # Expo Go pe live test
-npx eas build -p android --profile preview   # APK (Expo account chahiye)
-```
-
-**CI se APK:** repo mein `.github/workflows/ram-yudh-apk.yml` hai — push
-hote hi GitHub Actions khud APK build karke `ram-yudh/apk/` mein daal dega
-(Actions → RAM YUDH APK → artifact bhi download kar sakte ho).
+*Requirements: Android 7.0+ | ~20MB space | No internet needed*
 
 ## 🗺️ Roadmap
 
-- [ ] v1.1 — Story mode: Lanka yatra (har boss harao → agla unlock)
-- [ ] v1.2 — Local 2-player (ek hi phone, split controls)
-- [ ] v1.3 — Online duels (Room code, fightkaro style)
-- [ ] v1.4 — Sound + divine BGM, unlockable skins (Kalyug Ram 😎)
+- [ ] 📜 **Story Mode** — Lanka yatra: har boss harao, agla yodha unlock karo
+- [ ] 👥 **Local 2-Player** — ek hi phone pe dost ke saath (split controls)
+- [ ] 🌐 **Online Duels** — Room code se khelo, matchmaking (fightkaro style)
+- [ ] 🎵 **Divya BGM** — battle drums + Shankh naad, unlockable skins
+
+## ⚠️ Source Code
+
+Is game ka source code **proprietary** hai aur is repository me included **nahi** hai.
+Sirf game ki janakari aur installable APK yahan available hai.
 
 ---
 
@@ -94,6 +95,8 @@ hote hi GitHub Actions khud APK build karke `ram-yudh/apk/` mein daal dega
 
 *धर्मो रक्षति रक्षितः — Jai Shri Ram!* 🚩
 
-**Part of [Nitin's Games Hub](../README.md)**
+**© Nitin-Linux — All Rights Reserved**
+
+Made with ⚔️ for every Ramayana fan out there
 
 </div>
