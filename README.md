@@ -18,6 +18,18 @@ Nag-varsha tak — sab super chalao. Best of 3 • 3 AI levels • 60 FPS Skia r
 
 ---
 
+## 🏎️ CAR AUCTION TYCOON
+
+*Build. Upgrade. Auction. Dominate.*
+
+**3D/Isometric Car Showroom Tycoon** — 10 cars across 5 tiers, Silver/Golden/Diamond
+mutations, Level 1–100 upgrades with neon effects, live AI auctions, rebirth system.
+Web + Mobile. Ek hi HTML file.
+
+**[👉 Play the game](car-auction/)**
+
+---
+
 ## 🎓 LAST BENCHERS
 
 *Exam Hall Heist — Cheat. Whisper. Survive.*
