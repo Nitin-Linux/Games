@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FF Auction — 3D Car Showroom Tycoon</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#0b0e14; font-family:'Segoe UI',system-ui,Arial,sans-serif; color:#e8eef6; user-select:none; -webkit-user-select:none; }
+  #game-container { position:fixed; inset:0; }
+  #game-container canvas { display:block; touch-action:none; }
+  .hidden { display:none !important; }
+  .glass { background:rgba(13,18,30,0.74); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,0.12); border-radius:14px; box-shadow:0 8px 32px rgba(0,0,0,0.45); }
+  button { font-family:inherit; cursor:pointer; border:none; border-radius:9px; color:#fff; background:linear-gradient(135deg,#2563eb,#7c3aed); padding:8px 14px; font-size:13px; font-weight:600; transition:transform .08s, filter .15s; }
+  button:hover { filter:brightness(1.18); }
+  button:active { transform:scale(0.96); }
+  button:disabled { background:#343b4c; color:#7d8698; cursor:not-allowed; filter:none; }
+  button.buy { background:linear-gradient(135deg,#059669,#10b981); }
+  button.warn { background:linear-gradient(135deg,#dc2626,#f97316); }
+  button.ghost { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); }
+  .row { display:flex; gap:8px; margin-top:8px; }
+  .row button { flex:1; }
+
+  #topbar { position:fixed; top:10px; left:10px; right:10px; display:flex; align-items:center; gap:18px; padding:10px 16px; z-index:20; flex-wrap:wrap; }
+  #brand { font-weight:800; font-size:16px; letter-spacing:1px; white-space:nowrap; }
+  #brand span { color:#38bdf8; }
+  #stats { display:flex; gap:20px; flex:1; flex-wrap:wrap; }
+  #stats label { display:block; font-size:10px; text-transform:uppercase; letter-spacing:1px; color:#8b96ab; }
+  #stats b { font-size:16px; color:#4ade80; }
+  #stats #income b { color:#38bdf8; }
+  #topbtns { display:flex; gap:8px; }
+
+  .panel { position:fixed; z-index:25; padding:14px; }
+  .panel-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px; }
+  .panel-head h2 { font-size:15px; }
+  .panel-head small { color:#8b96ab; font-weight:400; }
+
+  #dealership { top:84px; right:10px; width:330px; max-height:calc(100vh - 100px); display:flex; flex-direction:column; }
+  #restock-timer { font-size:12px; color:#fbbf24; font-weight:700; white-space:nowrap; }
+  #restock-bar { height:5px; background:rgba(255,255,255,0.08); border-radius:3px; overflow:hidden; margin-bottom:10px; }
+  #restock-fill { height:100%; width:100%; background:linear-gradient(90deg,#38bdf8,#818cf8); transition:width .3s linear; }
+  #shop-cars { overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-right:2px; }
+  .car-card { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.09); border-radius:10px; padding:9px 11px; }
+  .cc-head { display:flex; justify-content:space-between; font-size:10px; text-transform:uppercase; letter-spacing:1px; font-weight:700; }
+  .cc-name { font-size:14px; font-weight:700; margin:3px 0; }
+  .cc-stats { font-size:11px; color:#a7b2c5; margin-bottom:7px; }
+  .car-card button { width:100%; padding:6px; }
+  .soldout { opacity:0.45; }
+
+  .modal { top:50%; left:50%; transform:translate(-50%,-50%); width:min(420px,92vw); max-height:86vh; overflow-y:auto; }
+  .stat-grid { display:flex; gap:10px; margin:10px 0; }
+  .stat-grid > div { flex:1; background:rgba(255,255,255,0.05); border-radius:9px; padding:8px; text-align:center; }
+  .stat-grid label { display:block; font-size:10px; color:#8b96ab; text-transform:uppercase; }
+  .stat-grid b { font-size:15px; color:#4ade80; }
+  #cp-tags { display:flex; gap:6px; flex-wrap:wrap; }
+  .tag { font-size:10px; font-weight:700; padding:3px 8px; border-radius:20px; background:rgba(255,255,255,0.08); text-transform:uppercase; letter-spacing:1px; }
+  #cp-perks { font-size:11px; color:#8b96ab; margin:8px 0; line-height:1.6; }
+  #cp-upgrade { width:100%; margin-bottom:4px; }
+
+  .upg-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.07); }
+  .upg-row:last-child { border-bottom:none; }
+  .upg-row b { font-size:13px; }
+  .upg-row p { font-size:11px; color:#8b96ab; margin-top:3px; max-width:220px; }
+  .upg-row button { white-space:nowrap; }
+  .upg-row small { color:#fbbf24; }
+
+  #auction-panel { top:84px; left:50%; transform:translateX(-50%); width:min(380px,92vw); text-align:center; }
+  #au-timer { font-size:20px; font-weight:800; color:#fbbf24; }
+  #au-car { font-size:14px; font-weight:700; margin:6px 0; }
+  #au-bid { font-size:13px; margin-bottom:8px; }
+  #au-bid b { color:#4ade80; font-size:17px; }
+  #bid-feed { max-height:130px; overflow-y:auto; font-size:12px; color:#a7b2c5; display:flex; flex-direction:column; gap:3px; }
+  #bid-feed .lead { color:#fbbf24; font-weight:700; }
+
+  #toasts { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:60; display:flex; flex-direction:column; gap:6px; align-items:center; pointer-events:none; }
+  .toast { padding:9px 18px; font-size:13px; font-weight:600; animation:toastIn .25s ease; max-width:90vw; text-align:center; }
+  .toast.ok { border-color:rgba(74,222,128,0.5); }
+  .toast.err { border-color:rgba(248,113,113,0.6); }
+  @keyframes toastIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+  #ad-overlay { position:fixed; inset:0; z-index:70; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; }
+  #ad-box { padding:26px; text-align:center; width:min(360px,90vw); }
+  #ad-box small { color:#fbbf24; }
+  #ad-count { font-size:44px; font-weight:800; margin:14px 0; color:#38bdf8; }
+
+  #drive-hud { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:30; padding:10px 20px; display:flex; align-items:center; gap:14px; }
+  #speed { font-size:26px; font-weight:800; color:#38bdf8; min-width:70px; text-align:right; }
+
+  #hint { position:fixed; bottom:12px; left:12px; z-index:15; padding:7px 12px; font-size:11px; color:#a7b2c5; max-width:330px; }
+
+  #mobile-controls { position:fixed; inset:0; z-index:40; pointer-events:none; }
+  #joy-base { position:absolute; left:24px; bottom:26px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); pointer-events:auto; touch-action:none; }
+  #joy-knob { position:absolute; left:35px; top:35px; width:50px; height:50px; border-radius:50%; background:rgba(56,189,248,0.5); border:1px solid rgba(56,189,248,0.8); }
+  #mobile-btns { position:absolute; right:20px; bottom:26px; display:flex; flex-direction:column; gap:10px; align-items:flex-end; pointer-events:auto; }
+  .dbtn { width:64px; height:64px; border-radius:50%; font-size:11px; font-weight:800; background:rgba(37,99,235,0.55); border:1px solid rgba(255,255,255,0.25); touch-action:none; }
+  #m-drift { width:52px; height:52px; background:rgba(220,38,38,0.55); }
+  #m-brake { background:rgba(220,38,38,0.4); }
+</style>
+</head>
+<body>
+<div id="game-container"></div>
+
+<div id="topbar" class="glass">
+  <div id="brand">🏎️ FF AUCTION <span>TYCOON</span></div>
+  <div id="stats">
+    <div><label>Cash</label><b id="cash">$0</b></div>
+    <div id="income"><label>Income</label><b id="income-val">$0/s</b></div>
+    <div><label>Rebirth</label><b id="rebirth">×1</b></div>
+  </div>
+  <div id="topbtns">
+    <button id="btn-dealership">🏪 Dealership</button>
+    <button id="btn-base">🛠️ Upgrades</button>
+  </div>
+</div>
+
+<div id="dealership" class="glass panel">
+  <div class="panel-head">
+    <h2>🏪 Dealership</h2>
+    <div id="restock-timer">Restock in 60s</div>
+  </div>
+  <div id="restock-bar"><div id="restock-fill"></div></div>
+  <div id="shop-cars"></div>
+</div>
+
+<div id="car-panel" class="glass panel modal hidden">
+  <div class="panel-head"><h2 id="cp-name">Car</h2><button class="ghost" id="cp-close">✕</button></div>
+  <div id="cp-tags"></div>
+  <div class="stat-grid">
+    <div><label>Level</label><b id="cp-level">1</b></div>
+    <div><label>Income</label><b id="cp-income">$0/s</b></div>
+    <div><label>Value</label><b id="cp-value">$0</b></div>
+  </div>
+  <div id="cp-perks"></div>
+  <button id="cp-upgrade" class="buy">⬆ Upgrade</button>
+  <div class="row">
+    <button id="cp-auction">🔨 Send to Auction</button>
+    <button id="cp-drive">🚗 Test Drive</button>
+  </div>
+</div>
+
+<div id="base-panel" class="glass panel modal hidden">
+  <div class="panel-head"><h2>🛠️ Showroom Upgrades</h2><button class="ghost" id="bp-close">✕</button></div>
+  <div class="upg-row"><div><b>Parking Slot</b><p id="bp-pad-desc"></p></div><button id="bp-pad"></button></div>
+  <div class="upg-row"><div><b>2nd Floor</b><p>+25% global income. One-time $5M.</p></div><button id="bp-floor"></button></div>
+  <div class="upg-row"><div><b>Auto-Collector Drone</b><p>+25% global income. One-time $20M. Flies a victory lap.</p></div><button id="bp-drone"></button></div>
+  <div class="upg-row"><div><b>♻ Rebirth</b><p>Requires $100M. Resets cash & cars for a permanent ×2 income multiplier.</p></div><button id="bp-rebirth" class="warn"></button></div>
+  <div class="upg-row"><div><b>📺 Rewarded Ads <small>(placeholders)</small></b><p>Simulated ads — wire your SDK into showAd().</p></div>
+    <div class="row"><button id="bp-ad-boost" class="ghost">2x Cash</button><button id="bp-ad-restock" class="ghost">Restock</button></div>
+  </div>
+</div>
+
+<div id="auction-panel" class="glass panel hidden">
+  <div class="panel-head"><h2>🔨 Live Auction</h2><div id="au-timer">20s</div></div>
+  <div id="au-car">—</div>
+  <div id="au-bid">Current bid: <b id="au-bid-val">$0</b></div>
+  <div id="bid-feed"></div>
+</div>
+
+<div id="toasts"></div>
+
+<div id="ad-overlay" class="hidden">
+  <div class="glass" id="ad-box">
+    <h2>📺 Rewarded Ad <small>(PLACEHOLDER)</small></h2>
+    <p id="ad-text" style="margin-top:8px;color:#a7b2c5;font-size:13px;">Simulated ad — replace showAd() with your ad SDK.</p>
+    <div id="ad-count">5</div>
+    <button id="ad-skip" class="ghost">Skip</button>
+  </div>
+</div>
+
+<div id="drive-hud" class="glass hidden"><span id="speed">0</span> km/h <button id="btn-exit-car" class="ghost">Exit 🅿️</button></div>
+<div id="hint" class="glass">Drag to orbit • Scroll to zoom • Click your car to manage • WASD / Arrows to drive • Space to drift</div>
+
+<div id="mobile-controls" class="hidden">
+  <div id="joy-base"><div id="joy-knob"></div></div>
+  <div id="mobile-btns">
+    <button id="m-drift" class="dbtn">DRIFT</button>
+    <button id="m-brake" class="dbtn">BRAKE</button>
+    <button id="m-gas" class="dbtn">GAS</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   FF AUCTION TYCOON — single-file Three.js + cannon-es tycoon game
+   ===================================================================== */
+
+/* ---------- Utils ---------- */
+const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+const randInt = (a, b) => Math.floor(rand(a, b + 1));
+const choice = arr => arr[Math.floor(Math.random() * arr.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fmt(n) {
+  n = Math.floor(n);
+  if (n >= 1e12) return '$' + (n / 1e12).toFixed(2) + 'T';
+  if (n >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'K';
+  return '$' + n;
+}
+function toast(msg, type) {
+  const el = document.createElement('div');
+  el.className = 'toast glass ' + (type || '');
+  el.textContent = msg;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+/* ---------- Web Audio SFX ---------- */
+const Sound = {
+  ctx: null,
+  ensure() {
+    if (!this.ctx) {
+      try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone(freq, dur, type, vol, slideTo, delay) {
+    const ctx = this.ensure(); if (!ctx) return;
+    const t0 = ctx.currentTime + (delay || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'square';
+    o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(vol || 0.1, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  },
+  coin() { this.tone(988, 0.08, 'square', 0.07); this.tone(1319, 0.12, 'square', 0.07, 0, 0.08); },
+  buy() { this.tone(523, 0.08, 'triangle', 0.12); this.tone(659, 0.08, 'triangle', 0.12, 0, 0.07); this.tone(784, 0.14, 'triangle', 0.12, 0, 0.14); },
+  upgrade() { this.tone(300, 0.25, 'sawtooth', 0.06, 900); },
+  bid() { this.tone(740, 0.06, 'square', 0.06); this.tone(988, 0.06, 'square', 0.06, 0, 0.06); },
+  tick() { this.tone(1200, 0.05, 'square', 0.05); },
+  restock() { this.tone(440, 0.1, 'triangle', 0.1); this.tone(554, 0.1, 'triangle', 0.1, 0, 0.1); this.tone(659, 0.18, 'triangle', 0.1, 0, 0.2); },
+  auctionStart() { this.tone(220, 0.5, 'sawtooth', 0.08, 440); this.tone(330, 0.5, 'square', 0.04, 660, 0.1); },
+  sold() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.14, 'triangle', 0.1, 0, i * 0.09)); },
+  thud() { this.tone(90, 0.18, 'sawtooth', 0.14, 40); },
+  engine: { osc: null, gain: null },
+  engineStart() {
+    const ctx = this.ensure(); if (!ctx || this.engine.osc) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 60;
+    g.gain.value = 0.0;
+    o.connect(g); g.connect(ctx.destination); o.start();
+    this.engine.osc = o; this.engine.gain = g;
+  },
+  engineSet(s) {
+    if (!this.engine.osc) return;
+    this.engine.osc.frequency.value = 55 + s * 190;
+    this.engine.gain.gain.value = 0.025 + s * 0.045;
+  },
+  engineStop() {
+    if (!this.engine.osc) return;
+    try { this.engine.osc.stop(); this.engine.osc.disconnect(); } catch (e) {}
+    this.engine.osc = null; this.engine.gain = null;
+  }
+};
+window.addEventListener('pointerdown', () => Sound.ensure(), { once: true });
+
+/* ---------- Rarity / mutation data ---------- */
+const RARITIES = [
+  { id: 'common',      name: 'Common',      css: '#a8b3c2', minP: 100,      maxP: 3500,      rate: 0.012, minS: 30, maxS: 99 },
+  { id: 'rare',        name: 'Rare',        css: '#4da3ff', minP: 6000,     maxP: 80000,     rate: 0.015, minS: 20, maxS: 50 },
+  { id: 'epic',        name: 'Epic',        css: '#c084fc', minP: 130000,   maxP: 1600000,   rate: 0.018, minS: 10, maxS: 25 },
+  { id: 'legendary',   name: 'Legendary',   css: '#fbbf24', minP: 2500000,  maxP: 40000000,  rate: 0.022, minS: 3,  maxS: 10 },
+  { id: 'transcendent',name: 'Transcendent',css: '#fb7185', minP: 65000000, maxP: 1500000000,rate: 0.028, minS: 1,  maxS: 3 }
+];
+const MUTATIONS = {
+  normal:  { name: 'Normal',  mult: 1,   weight: 60, css: '#a8b3c2' },
+  silver:  { name: 'Silver',  mult: 1.5, weight: 25, css: '#d7e3ee' },
+  golden:  { name: 'Golden',  mult: 2.5, weight: 12, css: '#ffd700' },
+  diamond: { name: 'Diamond', mult: 5,   weight: 3,  css: '#7df9ff' }
+};
+function rollMutation() {
+  const total = Object.values(MUTATIONS).reduce((s, m) => s + m.weight, 0);
+  let r = Math.random() * total;
+  for (const k of Object.keys(MUTATIONS)) { r -= MUTATIONS[k].weight; if (r <= 0) return k; }
+  return 'normal';
+}
+
+/* ---------- 35-car database ---------- */
+let _defId = 0;
+function def(name, rarity, price, body, color, attachment, accel, topSpeed) {
+  return {
+    id: _defId++, name, rarity, price, body, color, attachment, accel, topSpeed,
+    income: Math.round(price * RARITIES[rarity].rate),
+    stock: [RARITIES[rarity].minS, RARITIES[rarity].maxS]
+  };
+}
+const CAR_DEFS = [
+  /* 7 Common — $100 .. $3.5K */
+  def('Spark Hatch',   0, 100,    'hatchback', 0x8ecae6, 'lip',     0.80, 0.80),
+  def('City Bug',      0, 250,    'hatchback', 0xffb703, 'lip',     0.85, 0.85),
+  def('Dune Pup',      0, 600,    'offroader', 0xb08968, 'gt',      0.90, 0.75),
+  def('Street Cub',    0, 1200,   'muscle',    0xef476f, 'lip',     1.00, 0.90),
+  def('Lane Sprint',   0, 2000,   'track',     0x06d6a0, 'gt',      1.05, 1.00),
+  def('Mini Wedge',    0, 3000,   'wedge',     0x118ab2, 'lip',     1.10, 1.05),
+  def('Grey Ghost',    0, 3500,   'ccurve',    0x9aa5b1, 'gt',      1.10, 1.10),
+  /* 7 Rare — $6K .. $80K */
+  def('River Dale',    1, 6000,   'hatchback', 0x4cc9f0, 'lip',     1.00, 1.00),
+  def('Trail Blazer',  1, 12000,  'offroader', 0xe76f51, 'gt',      1.05, 0.95),
+  def('Iron Bull',     1, 25000,  'muscle',    0x2b2d42, 'swan',    1.20, 1.10),
+  def('Apex RS',       1, 40000,  'track',     0x0077b6, 'gt',      1.25, 1.20),
+  def('Vortex GT',     1, 55000,  'wedge',     0xf72585, 'swan',    1.30, 1.25),
+  def('Serpent S',     1, 70000,  'ccurve',    0x80ed99, 'hyper',   1.35, 1.30),
+  def('Night Jet',     1, 80000,  'jet',       0x1b263b, 'hyper',   1.40, 1.35),
+  /* 7 Epic — $130K .. $1.6M */
+  def('Comet Hatch',   2, 130000, 'hatchback', 0xffd166, 'gt',      1.20, 1.15),
+  def('Sand Viper',    2, 220000, 'offroader', 0xe09f3e, 'swan',    1.25, 1.10),
+  def('Blackout M',    2, 350000, 'muscle',    0x14141c, 'hyper',   1.40, 1.30),
+  def('Apex Photon',   2, 600000, 'track',     0x48cae4, 'hyper',   1.45, 1.40),
+  def('Viper Wedge',   2, 900000, 'wedge',     0x9d4edd, 'hyper',   1.50, 1.45),
+  def('Crimson Curve', 2, 1200000,'ccurve',    0xd00000, 'engine',  1.55, 1.50),
+  def('Astra Jet',     2, 1600000,'jet',       0x03045e, 'engine',  1.60, 1.55),
+  /* 7 Legendary — $2.5M .. $40M */
+  def('Nebula HT',     3, 2500000, 'hatchback', 0x70d6ff, 'swan',   1.40, 1.35),
+  def('Titan Offroad', 3, 4000000, 'offroader', 0xbc6c25, 'hyper',  1.45, 1.30),
+  def('Hellcat Prime', 3, 8000000, 'muscle',    0xff4d6d, 'engine', 1.60, 1.50),
+  def('Apex Zero',     3, 12000000,'track',     0x00f5d4, 'hyper',  1.65, 1.60),
+  def('Shadow Wedge',  3, 20000000,'wedge',     0x3a0ca3, 'engine', 1.70, 1.65),
+  def('Omen Curve',    3, 30000000,'ccurve',    0xff006e, 'engine', 1.75, 1.70),
+  def('Plasma Jet',    3, 40000000,'jet',       0x8338ec, 'engine', 1.80, 1.75),
+  /* 7 Transcendent — $65M .. $1.5B */
+  def('Eclipse HT',    4, 65000000,  'hatchback', 0x00bbf9, 'hyper',  1.70, 1.65),
+  def('Leviathan X',   4, 120000000, 'offroader', 0x6a040f, 'engine', 1.75, 1.60),
+  def('Apocalypse M',  4, 250000000, 'muscle',    0xff1e00, 'engine', 1.85, 1.75),
+  def('McLaren-GT',    4, 500000000, 'track',     0xff8000, 'engine', 1.90, 1.90),
+  def('Nebula Wedge',  4, 800000000, 'wedge',     0x5a189a, 'engine', 1.95, 1.95),
+  def('Cyber-Omega X', 4, 1200000000,'jet',       0x00f5ff, 'engine', 2.00, 2.00),
+  def('Singularity C', 4, 1500000000,'ccurve',    0xff2e63, 'engine', 2.00, 2.05)
+];
+const defById = id => CAR_DEFS[id];
+
+/* ---------- Body configs ---------- */
+const BODY_CONFIG = {
+  hatchback: { width: 1.70, wheelR: 0.36, axleX: 1.25, trackZ: 0.78, rearX: -1.85, deckY: 0.90 },
+  offroader: { width: 2.00, wheelR: 0.50, axleX: 1.30, trackZ: 0.92, rearX: -1.95, deckY: 1.00 },
+  muscle:    { width: 1.90, wheelR: 0.40, axleX: 1.40, trackZ: 0.85, rearX: -2.00, deckY: 0.82 },
+  track:     { width: 1.85, wheelR: 0.38, axleX: 1.35, trackZ: 0.82, rearX: -1.95, deckY: 0.78 },
+  wedge:     { width: 2.00, wheelR: 0.36, axleX: 1.40, trackZ: 0.88, rearX: -2.00, deckY: 0.95 },
+  ccurve:    { width: 1.90, wheelR: 0.38, axleX: 1.35, trackZ: 0.85, rearX: -1.95, deckY: 0.85 },
+  jet:       { width: 2.00, wheelR: 0.40, axleX: 1.45, trackZ: 0.90, rearX: -2.05, deckY: 0.95 }
+};
+
+/* ---------- Parametric body silhouettes (side profiles, +X = front) ---------- */
+function carShapes(type) {
+  const s = new THREE.Shape();   // lower body
+  const c = new THREE.Shape();   // glass cabin / greenhouse
+  if (type === 'hatchback') {
+    s.moveTo(-1.85, 0.35); s.lineTo(1.80, 0.35);
+    s.bezierCurveTo(2.00, 0.35, 2.05, 0.45, 2.00, 0.60);
+    s.bezierCurveTo(1.85, 0.75, 1.20, 0.80, 0.60, 0.82);
+    s.lineTo(-1.70, 0.88);
+    s.bezierCurveTo(-1.90, 0.88, -1.95, 0.70, -1.85, 0.35);
+    c.moveTo(-1.50, 0.88);
+    c.bezierCurveTo(-1.35, 1.30, -1.00, 1.40, -0.30, 1.40);
+    c.bezierCurveTo(0.35, 1.40, 0.85, 1.20, 1.15, 0.84);
+    c.lineTo(-1.50, 0.88);
+  } else if (type === 'offroader') {
+    s.moveTo(-1.95, 0.55); s.lineTo(1.95, 0.55); s.lineTo(2.05, 0.75);
+    s.lineTo(1.90, 0.95); s.lineTo(-1.80, 1.00); s.lineTo(-2.05, 0.85);
+    s.lineTo(-1.95, 0.55);
+    c.moveTo(-1.65, 1.00); c.lineTo(-1.50, 1.70);
+    c.quadraticCurveTo(-1.45, 1.78, -1.30, 1.78);
+    c.lineTo(0.55, 1.78);
+    c.quadraticCurveTo(0.70, 1.78, 0.78, 1.68);
+    c.lineTo(1.10, 1.00); c.lineTo(-1.65, 1.00);
+  } else if (type === 'muscle') {
+    s.moveTo(-2.00, 0.35); s.lineTo(2.05, 0.35);
+    s.bezierCurveTo(2.20, 0.35, 2.20, 0.50, 2.10, 0.62);
+    s.lineTo(1.10, 0.72); s.lineTo(-1.85, 0.80);
+    s.bezierCurveTo(-2.05, 0.80, -2.10, 0.60, -2.00, 0.35);
+    c.moveTo(-1.75, 0.80);
+    c.bezierCurveTo(-1.50, 1.25, -1.00, 1.32, -0.40, 1.32);
+    c.bezierCurveTo(0.10, 1.32, 0.55, 1.10, 0.85, 0.74);
+    c.lineTo(-1.75, 0.80);
+  } else if (type === 'track') {
+    s.moveTo(-1.95, 0.30); s.lineTo(1.95, 0.30);
+    s.bezierCurveTo(2.15, 0.30, 2.20, 0.38, 2.10, 0.48);
+    s.lineTo(0.90, 0.62); s.lineTo(-1.80, 0.75);
+    s.bezierCurveTo(-2.00, 0.75, -2.05, 0.50, -1.95, 0.30);
+    c.moveTo(-1.60, 0.75);
+    c.bezierCurveTo(-1.30, 1.12, -0.80, 1.18, -0.20, 1.18);
+    c.bezierCurveTo(0.35, 1.18, 0.75, 1.00, 1.00, 0.64);
+    c.lineTo(-1.60, 0.75);
+  } else if (type === 'wedge') {
+    s.moveTo(-2.00, 0.40); s.lineTo(2.10, 0.28); s.lineTo(2.18, 0.40);
+    s.lineTo(0.70, 0.58); s.lineTo(-1.85, 0.92); s.lineTo(-2.12, 0.75);
+    s.lineTo(-2.00, 0.40);
+    c.moveTo(-1.15, 0.85);
+    c.bezierCurveTo(-0.90, 1.22, -0.30, 1.28, 0.15, 1.20);
+    c.bezierCurveTo(0.45, 1.12, 0.65, 0.85, 0.75, 0.60);
+    c.lineTo(-1.15, 0.85);
+  } else if (type === 'ccurve') {
+    s.moveTo(-1.95, 0.35); s.lineTo(1.90, 0.35);
+    s.bezierCurveTo(2.15, 0.35, 2.20, 0.50, 2.05, 0.62);
+    s.bezierCurveTo(1.60, 0.80, 0.80, 0.78, 0.20, 0.80);
+    s.bezierCurveTo(-0.60, 0.82, -1.40, 0.95, -1.80, 0.85);
+    s.bezierCurveTo(-2.05, 0.80, -2.10, 0.55, -1.95, 0.35);
+    c.moveTo(-1.50, 0.85);
+    c.bezierCurveTo(-1.30, 1.35, -0.70, 1.45, 0.00, 1.42);
+    c.bezierCurveTo(0.60, 1.40, 1.00, 1.10, 1.20, 0.80);
+    c.lineTo(-1.50, 0.85);
+  } else { /* jet */
+    s.moveTo(-2.05, 0.40); s.lineTo(2.00, 0.32); s.lineTo(2.18, 0.45);
+    s.lineTo(1.00, 0.60); s.lineTo(0.20, 0.72); s.lineTo(-1.70, 1.00);
+    s.lineTo(-2.15, 0.85); s.lineTo(-2.05, 0.40);
+    c.moveTo(-0.90, 0.95);
+    c.bezierCurveTo(-0.60, 1.30, 0.00, 1.35, 0.40, 1.22);
+    c.bezierCurveTo(0.75, 1.10, 0.95, 0.80, 1.05, 0.62);
+    c.lineTo(-0.90, 0.95);
+  }
+  return { body: s, cabin: c };
+}
+
+/* ---------- Wheels: lathe tire + alloy rim + brake caliper ---------- */
+function buildWheel(r, width, rimMat) {
+  const group = new THREE.Group();
+  const spin = new THREE.Group();
+  group.add(spin);
+  const pts = [
+    new THREE.Vector2(r * 0.62, -width / 2),
+    new THREE.Vector2(r * 0.92, -width / 2),
+    new THREE.Vector2(r, -width * 0.32),
+    new THREE.Vector2(r, width * 0.32),
+    new THREE.Vector2(r * 0.92, width / 2),
+    new THREE.Vector2(r * 0.62, width / 2)
+  ];
+  const tireGeo = new THREE.LatheGeometry(pts, 24);
+  tireGeo.rotateX(Math.PI / 2);
+  const tire = new THREE.Mesh(tireGeo, new THREE.MeshStandardMaterial({ color: 0x15181d, roughness: 0.92, metalness: 0.05 }));
+  tire.castShadow = true;
+  spin.add(tire);
+  const rimGeo = new THREE.CylinderGeometry(r * 0.62, r * 0.62, width * 0.85, 16);
+  rimGeo.rotateX(Math.PI / 2);
+  spin.add(new THREE.Mesh(rimGeo, rimMat));
+  for (let i = 0; i < 5; i++) {
+    const sp = new THREE.Mesh(new THREE.BoxGeometry(r * 1.05, 0.06, width * 0.5), rimMat);
+    sp.rotation.z = i * Math.PI / 5;
+    spin.add(sp);
+  }
+  const caliper = new THREE.Mesh(
+    new THREE.BoxGeometry(0.14, r * 0.55, width * 0.5),
+    new THREE.MeshStandardMaterial({ color: 0xd22f2f, metalness: 0.6, roughness: 0.4 })
+  );
+  caliper.position.set(0, r * 0.45, 0);
+  group.add(caliper);
+  return { group, spin };
+}
+
+/* ---------- Aero attachments ---------- */
+function buildAttachment(group, type, cfg) {
+  const carbon = new THREE.MeshStandardMaterial({ color: 0x14161c, metalness: 0.6, roughness: 0.4 });
+  const rx = cfg.rearX, dy = cfg.deckY, w = cfg.width;
+  const add = (geo, x, y, z, mat, rz) => {
+    const m = new THREE.Mesh(geo, mat || carbon);
+    m.position.set(x, y, z);
+    if (rz) m.rotation.z = rz;
+    m.castShadow = true;
+    group.add(m);
+    return m;
+  };
+  if (type === 'lip') {
+    add(new THREE.BoxGeometry(0.30, 0.07, w * 0.8), rx + 0.10, dy + 0.05, 0);
+  } else if (type === 'gt') {
+    add(new THREE.BoxGeometry(0.08, 0.40, 0.08), rx + 0.15, dy + 0.20, w * 0.32);
+    add(new THREE.BoxGeometry(0.08, 0.40, 0.08), rx + 0.15, dy + 0.20, -w * 0.32);
+    add(new THREE.BoxGeometry(0.50, 0.06, w * 0.95), rx + 0.05, dy + 0.42, 0);
+  } else if (type === 'swan') {
+    add(new THREE.BoxGeometry(0.08, 0.55, 0.08), rx + 0.25, dy + 0.28, w * 0.30, carbon, -0.25);
+    add(new THREE.BoxGeometry(0.08, 0.55, 0.08), rx + 0.25, dy + 0.28, -w * 0.30, carbon, -0.25);
+    add(new THREE.BoxGeometry(0.55, 0.05, w), rx, dy + 0.58, 0);
+    add(new THREE.BoxGeometry(0.50, 0.25, 0.04), rx, dy + 0.58, w / 2);
+    add(new THREE.BoxGeometry(0.50, 0.25, 0.04), rx, dy + 0.58, -w / 2);
+  } else if (type === 'hyper') {
+    add(new THREE.BoxGeometry(0.10, 0.60, 0.10), rx + 0.20, dy + 0.30, 0);
+    add(new THREE.BoxGeometry(0.60, 0.05, w * 0.36), rx, dy + 0.62, w * 0.27);
+    add(new THREE.BoxGeometry(0.60, 0.05, w * 0.36), rx, dy + 0.62, -w * 0.27);
+    add(new THREE.BoxGeometry(0.55, 0.30, 0.04), rx, dy + 0.62, w * 0.45);
+    add(new THREE.BoxGeometry(0.55, 0.30, 0.04), rx, dy + 0.62, -w * 0.45);
+  } else if (type === 'engine') {
+    const glow = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x00e5ff, emissiveIntensity: 2.2 });
+    for (let i = -1; i <= 1; i++) add(new THREE.BoxGeometry(0.50, 0.05, 0.18), rx + 0.50, dy + 0.03, i * 0.30, glow);
+    add(new THREE.BoxGeometry(0.06, 0.22, w * 0.7), rx + 0.22, dy + 0.14, 0, carbon);
+  }
+}
+
+/* ---------- Mutation paint ---------- */
+function applyMutationToMaterial(mat, mutation, baseColor) {
+  if (mutation === 'silver') { mat.color.set(0xc9d4e0); mat.metalness = 1.0; mat.roughness = 0.12; }
+  else if (mutation === 'golden') { mat.color.set(0xffd700); mat.metalness = 1.0; mat.roughness = 0.18; mat.emissive.set(0x4a3200); mat.emissiveIntensity = 0.7; }
+  else if (mutation === 'diamond') { mat.color.set(0xbfefff); mat.metalness = 0.9; mat.roughness = 0.05; mat.emissive.set(0x1c4c66); mat.emissiveIntensity = 0.6; }
+  else mat.color.set(baseColor);
+}
+
+/* ---------- Floating particle FX ---------- */
+function makeAura() {
+  const n = 16, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, r = rand(1.4, 2.3);
+    pos[i * 3] = Math.cos(a) * r;
+    pos[i * 3 + 1] = rand(0.2, 1.8);
+    pos[i * 3 + 2] = Math.sin(a) * r;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const p = new THREE.Points(geo, new THREE.PointsMaterial({
+    color: 0x7df9ff, size: 0.14, transparent: true, opacity: 0.9,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  return p;
+}
+function makeFire() {
+  const n = 20, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    pos[i * 3] = rand(-2.1, -1.6);
+    pos[i * 3 + 1] = rand(0.3, 1.6);
+    pos[i * 3 + 2] = rand(-0.25, 0.25);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  return new THREE.Points(geo, new THREE.PointsMaterial({
+    color: 0xff7b00, size: 0.22, transparent: true, opacity: 0.85,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+}
+
+/* ---------- Car mesh factory ---------- */
+function buildCarMesh(def, mutation) {
+  const cfg = BODY_CONFIG[def.body];
+  const group = new THREE.Group();
+  const shapes = carShapes(def.body);
+  const bodyMat = new THREE.MeshStandardMaterial({ color: def.color, metalness: 0.75, roughness: 0.28 });
+  applyMutationToMaterial(bodyMat, mutation, def.color);
+  const bodyGeo = new THREE.ExtrudeGeometry(shapes.body, {
+    depth: cfg.width, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06,
+    bevelSegments: 2, steps: 1, curveSegments: 16
+  });
+  bodyGeo.translate(0, 0, -cfg.width / 2);
+  const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+  bodyMesh.castShadow = true;
+  group.add(bodyMesh);
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0b1220, metalness: 0.3, roughness: 0.08, transparent: true,
+    opacity: 0.88, clearcoat: 1, clearcoatRoughness: 0.08
+  });
+  const cabGeo = new THREE.ExtrudeGeometry(shapes.cabin, {
+    depth: cfg.width * 0.82, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05,
+    bevelSegments: 2, steps: 1, curveSegments: 16
+  });
+  cabGeo.translate(0, 0, -cfg.width * 0.41);
+  const cab = new THREE.Mesh(cabGeo, glassMat);
+  cab.castShadow = true;
+  group.add(cab);
+  const wheels = [], rimMats = [];
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xc8ccd4, metalness: 0.95, roughness: 0.22 });
+  rimMats.push(rimMat);
+  const spots = [
+    [cfg.axleX, cfg.trackZ, true], [cfg.axleX, -cfg.trackZ, true],
+    [-cfg.axleX, cfg.trackZ, false], [-cfg.axleX, -cfg.trackZ, false]
+  ];
+  for (const sp of spots) {
+    const w = buildWheel(cfg.wheelR, 0.32, rimMat);
+    w.group.position.set(sp[0], cfg.wheelR, sp[1]);
+    group.add(w.group);
+    wheels.push({ group: w.group, spin: w.spin, front: sp[2] });
+  }
+  buildAttachment(group, def.attachment, cfg);
+  group.userData = { wheels, bodyMats: [bodyMat], rimMats, cfg };
+  if (mutation === 'diamond') {
+    const aura = makeAura();
+    group.add(aura);
+    group.userData.aura = aura;
+  }
+  return group;
+}
+
+/* ---------- Level perks: underglow 25 / gold rims 50 / fire 100 ---------- */
+function applyCarPerks(group, level) {
+  const ud = group.userData;
+  if (level >= 25 && !ud.underglow) {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.4, 2.8),
+      new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = 0.06;
+    group.add(m);
+    ud.underglow = m;
+  }
+  if (level >= 50) {
+    for (const rm of ud.rimMats) {
+      rm.color.set(0xffd700);
+      rm.emissive.set(0x6b4e00);
+      rm.emissiveIntensity = 0.8;
+    }
+  }
+  if (level >= 100 && !ud.fire) {
+    const fire = makeFire();
+    group.add(fire);
+    ud.fire = fire;
+  }
+}
+
+/* =====================================================================
+   THREE.JS + CANNON-ES SETUP
+   ===================================================================== */
+let renderer, scene, camera, sun, clock;
+let world;                       // cannon-es world
+const matGround = new CANNON.Material('ground');
+const matCar = new CANNON.Material('car');
+let podiumGroup, droneGroup = null;
+const padMeshes = [];            // { group, ring, ringMat }
+const activeCars = [];           // { entry, group }
+
+const orbit = { theta: 0.9, phi: 0.85, radius: 38, target: new THREE.Vector3(0, 1.5, 0) };
+let camMode = 'orbit';
+
+function initThree() {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  $('game-container').appendChild(renderer.domElement);
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x9db8d2);
+  scene.fog = new THREE.FogExp2(0x9db8d2, 0.011);
+
+  camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 600);
+  clock = new THREE.Clock();
+
+  const hemi = new THREE.HemisphereLight(0xbfd9ff, 0x30302a, 0.55);
+  scene.add(hemi);
+  sun = new THREE.DirectionalLight(0xfff2dd, 1.7);
+  sun.position.set(40, 60, 20);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -60; sun.shadow.camera.right = 60;
+  sun.shadow.camera.top = 60; sun.shadow.camera.bottom = -60;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 220;
+  sun.shadow.bias = -0.0004;
+  scene.add(sun);
+
+  world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) });
+  world.broadphase = new CANNON.SAPBroadphase(world);
+  world.allowSleep = true;
+  world.addContactMaterial(new CANNON.ContactMaterial(matGround, matCar, { friction: 0.35, restitution: 0.25 }));
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+}
+
+/* ---------- Procedural checkered marble texture ---------- */
+function marbleTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const x = c.getContext('2d');
+  const n = 8, s = 512 / n;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const light = (i + j) % 2 === 0;
+    x.fillStyle = light ? '#dfe6ee' : '#2a303a';
+    x.fillRect(i * s, j * s, s, s);
+    x.strokeStyle = light ? 'rgba(120,130,145,0.35)' : 'rgba(160,170,185,0.25)';
+    x.lineWidth = 1.5;
+    for (let v = 0; v < 3; v++) {
+      x.beginPath();
+      x.moveTo(i * s + Math.random() * s, j * s);
+      x.bezierCurveTo(
+        i * s + Math.random() * s, j * s + Math.random() * s,
+        i * s + Math.random() * s, j * s + Math.random() * s,
+        i * s + Math.random() * s, j * s + s
+      );
+      x.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 3);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/* ---------- Static physics helper ---------- */
+function staticBox(w, h, d, x, y, z, ry, rz) {
+  const body = new CANNON.Body({ mass: 0, material: matGround, shape: new CANNON.Box(new CANNON.Vec3(w / 2, h / 2, d / 2)) });
+  body.position.set(x, y, z);
+  if (ry || rz) body.quaternion.setFromEuler(0, ry || 0, rz || 0);
+  world.addBody(body);
+  return body;
+}
+function staticBoxMesh(w, h, d, x, y, z, mat, ry, rz, parent) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  if (ry) m.rotation.y = ry;
+  if (rz) m.rotation.z = rz;
+  m.castShadow = true; m.receiveShadow = true;
+  (parent || scene).add(m);
+  staticBox(w, h, d, x, y, z, ry, rz);
+  return m;
+}
+
+/* ---------- World build ---------- */
+function buildWorld() {
+  /* Ground: asphalt city */
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(500, 500),
+    new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.95, metalness: 0.05 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+  const groundBody = new CANNON.Body({ mass: 0, material: matGround, shape: new CANNON.Plane() });
+  groundBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
+  world.addBody(groundBody);
+
+  /* Showroom marble floor */
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(46, 34),
+    new THREE.MeshStandardMaterial({ map: marbleTexture(), metalness: 0.65, roughness: 0.18 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = 0.02;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  /* Glass walls (back, left, right, front with entrance gap) */
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xa8c8e8, transparent: true, opacity: 0.22, roughness: 0.05,
+    metalness: 0.1, clearcoat: 1, side: THREE.DoubleSide
+  });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x3a4152, metalness: 0.9, roughness: 0.3 });
+  const wallH = 6;
+  const walls = [
+    [46, wallH, 0.3, 0, wallH / 2, -17],       // back
+    [0.3, wallH, 34, -23, wallH / 2, 0],       // left
+    [0.3, wallH, 34, 23, wallH / 2, 0],        // right
+    [17, wallH, 0.3, -14.5, wallH / 2, 17],    // front left segment
+    [17, wallH, 0.3, 14.5, wallH / 2, 17]      // front right segment
+  ];
+  for (const wdef of walls) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(wdef[0], wdef[1], wdef[2]), glassMat);
+    m.position.set(wdef[3], wdef[4], wdef[5]);
+    scene.add(m);
+    staticBox(wdef[0], wdef[1], wdef[2], wdef[3], wdef[4], wdef[5]);
+  }
+  /* Frame bars + corner posts */
+  const frameDefs = [
+    [46.4, 0.3, 0.45, 0, wallH, -17], [46.4, 0.3, 0.45, 0, wallH, 17],
+    [0.45, 0.3, 34.4, -23, wallH, 0], [0.45, 0.3, 34.4, 23, wallH, 0],
+    [0.45, wallH, 0.45, -23, wallH / 2, -17], [0.45, wallH, 0.45, 23, wallH / 2, -17],
+    [0.45, wallH, 0.45, -23, wallH / 2, 17], [0.45, wallH, 0.45, 23, wallH / 2, 17],
+    [0.35, wallH, 0.35, -6, wallH / 2, 17], [0.35, wallH, 0.35, 6, wallH / 2, 17]
+  ];
+  for (const f of frameDefs) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(f[0], f[1], f[2]), frameMat);
+    m.position.set(f[3], f[4], f[5]);
+    m.castShadow = true;
+    scene.add(m);
+  }
+
+  /* 12 neon parking pads in a circle */
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * Math.PI * 2;
+    const px = Math.cos(a) * 13.5, pz = Math.sin(a) * 13.5;
+    const group = new THREE.Group();
+    group.position.set(px, 0, pz);
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.9, 1.9, 0.1, 32),
+      new THREE.MeshStandardMaterial({ color: 0x1c2129, metalness: 0.8, roughness: 0.35 })
+    );
+    base.position.y = 0.06;
+    base.receiveShadow = true;
+    group.add(base);
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x00e5ff, emissiveIntensity: 1.4 });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.06, 8, 40), ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.12;
+    group.add(ring);
+    scene.add(group);
+    padMeshes.push({ group, ring, ringMat });
+  }
+
+  /* Central auction podium + spotlights */
+  podiumGroup = new THREE.Group();
+  scene.add(podiumGroup);
+  const podBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(4.4, 4.6, 0.6, 48),
+    new THREE.MeshStandardMaterial({ color: 0x23272f, metalness: 0.9, roughness: 0.25 })
+  );
+  podBase.position.y = 0.3;
+  podBase.receiveShadow = true; podBase.castShadow = true;
+  podiumGroup.add(podBase);
+  const podRing = new THREE.Mesh(
+    new THREE.TorusGeometry(4.1, 0.09, 8, 64),
+    new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xb44cff, emissiveIntensity: 1.6 })
+  );
+  podRing.rotation.x = -Math.PI / 2;
+  podRing.position.y = 0.62;
+  podiumGroup.add(podRing);
+  const podTop = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.9, 3.9, 0.06, 48),
+    new THREE.MeshStandardMaterial({ color: 0x11141a, metalness: 0.85, roughness: 0.2 })
+  );
+  podTop.position.y = 0.63;
+  podiumGroup.add(podTop);
+  staticBox(7.2, 0.6, 7.2, 0, 0.3, 0);
+  for (const sx of [-7, 7]) {
+    const spot = new THREE.SpotLight(0xffffff, 1.1, 45, 0.5, 0.5, 1);
+    spot.position.set(sx, 13, sx > 0 ? -5 : 5);
+    spot.target.position.set(0, 0, 0);
+    scene.add(spot); scene.add(spot.target);
+  }
+  const podLight = new THREE.PointLight(0xb44cff, 0.7, 18);
+  podLight.position.set(0, 3, 0);
+  scene.add(podLight);
+
+  /* Road with lane dashes (south of showroom) */
+  const road = new THREE.Mesh(
+    new THREE.PlaneGeometry(240, 14),
+    new THREE.MeshStandardMaterial({ color: 0x23262b, roughness: 0.9 })
+  );
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(0, 0.015, 28);
+  road.receiveShadow = true;
+  scene.add(road);
+  const dashMat = new THREE.MeshStandardMaterial({ color: 0xd8d8d8, roughness: 0.7 });
+  for (let x = -116; x <= 116; x += 8) {
+    const dash = new THREE.Mesh(new THREE.BoxGeometry(3, 0.02, 0.3), dashMat);
+    dash.position.set(x, 0.03, 28);
+    scene.add(dash);
+  }
+  /* Driveway from showroom entrance to road */
+  const drive = new THREE.Mesh(
+    new THREE.PlaneGeometry(12, 8),
+    new THREE.MeshStandardMaterial({ color: 0x3a3f46, roughness: 0.9 })
+  );
+  drive.rotation.x = -Math.PI / 2;
+  drive.position.set(0, 0.018, 20.5);
+  drive.receiveShadow = true;
+  scene.add(drive);
+
+  /* Trees */
+  const treeSpots = [
+    [-32, -10], [-35, 5], [-30, 14], [32, -12], [36, 2], [30, 14],
+    [-15, -26], [0, -30], [15, -26], [45, -5], [-45, 0], [48, 14],
+    [-48, 18], [40, 42], [-40, 44], [0, 44], [20, 42], [-20, 42]
+  ];
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4f2a, roughness: 0.9 });
+  const leafMats = [0x2d6a4f, 0x40916c, 0x52b788].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }));
+  treeSpots.forEach((sp, i) => {
+    const g = new THREE.Group();
+    g.position.set(sp[0], 0, sp[1]);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.4, 7), trunkMat);
+    trunk.position.y = 1.2; trunk.castShadow = true;
+    g.add(trunk);
+    const leafMat = leafMats[i % leafMats.length];
+    const f1 = new THREE.Mesh(new THREE.SphereGeometry(1.8, 9, 7), leafMat);
+    f1.position.y = 3.2; f1.castShadow = true;
+    g.add(f1);
+    const f2 = new THREE.Mesh(new THREE.SphereGeometry(1.3, 8, 6), leafMat);
+    f2.position.y = 4.4; f2.castShadow = true;
+    g.add(f2);
+    scene.add(g);
+    staticBox(0.7, 2.4, 0.7, sp[0], 1.2, sp[1]);
+  });
+
+  /* Street lamps along the road */
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x39404d, metalness: 0.8, roughness: 0.4 });
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffe9a8, emissiveIntensity: 1.6 });
+  for (let x = -90; x <= 90; x += 30) {
+    for (const z of [19.5, 36.5]) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 7, 8), poleMat);
+      pole.position.y = 3.5; pole.castShadow = true;
+      g.add(pole);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.18, 0.35), lampMat);
+      head.position.set(0, 7, z < 28 ? 0.3 : -0.3);
+      g.add(head);
+      scene.add(g);
+      staticBox(0.35, 7, 0.35, x, 3.5, z);
+    }
+  }
+
+  /* Stunt ramp (physics-matched tilted box) */
+  const rampMat = new THREE.MeshStandardMaterial({ color: 0xb5651d, metalness: 0.3, roughness: 0.6 });
+  const ramp = new THREE.Mesh(new THREE.BoxGeometry(12, 0.4, 8), rampMat);
+  ramp.position.set(32, 1.35, 8);
+  ramp.rotation.z = 0.22;
+  ramp.castShadow = true; ramp.receiveShadow = true;
+  scene.add(ramp);
+  staticBox(12, 0.4, 8, 32, 1.35, 8, 0, 0.22);
+  const rampStripe = new THREE.Mesh(new THREE.BoxGeometry(12.1, 0.05, 1.2), new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0x3a2c00, emissiveIntensity: 0.4 }));
+  rampStripe.position.set(32, 1.58, 8);
+  rampStripe.rotation.z = 0.22;
+  scene.add(rampStripe);
+
+  /* Traffic cones */
+  const coneMat = new THREE.MeshStandardMaterial({ color: 0xff6b00, roughness: 0.6 });
+  const coneSpots = [[26, 14], [28, 16], [24, 18], [34, 4], [-28, 10], [-26, -8]];
+  for (const sp of coneSpots) {
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.35, 0.7, 10), coneMat);
+    cone.position.set(sp[0], 0.35, sp[1]);
+    cone.castShadow = true;
+    scene.add(cone);
+    staticBox(0.6, 0.7, 0.6, sp[0], 0.35, sp[1]);
+  }
+}
+
+/* ---------- One-time environment capture for PBR reflections ---------- */
+function captureEnvironment() {
+  const cubeRT = new THREE.WebGLCubeRenderTarget(128, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+  const cubeCam = new THREE.CubeCamera(0.5, 200, cubeRT);
+  cubeCam.position.set(0, 6, 0);
+  scene.add(cubeCam);
+  cubeCam.update(renderer, scene);
+  scene.remove(cubeCam);
+  scene.environment = cubeRT.texture;
+}
+
+/* =====================================================================
+   GAME STATE & ECONOMY
+   ===================================================================== */
+const saveKey = 'ff_auction_tycoon_v1';
+const PAD_COSTS = [0, 0, 0, 0, 25000, 150000, 750000, 4000000, 20000000, 90000000, 400000000, 1500000000];
+const state = {
+  cash: 500,
+  cars: [],               // { uid, defId, mutation, level, pad, onAuction }
+  padsUnlocked: 4,
+  secondFloor: false,
+  drone: false,
+  rebirths: 0,
+  boostUntil: 0,
+  shop: [],               // { defId, mutation, stock, price }
+  shopRestockAt: 0
+};
+let uidCounter = 0;
+let selectedUid = null;
+let auction = null;
+let driver = null;
+
+function carIncome(c) {
+  const d = defById(c.defId);
+  return d.income * MUTATIONS[c.mutation].mult * (1 + 0.15 * (c.level - 1));
+}
+function carValue(c) {
+  const d = defById(c.defId);
+  return d.price * MUTATIONS[c.mutation].mult * (1 + 0.15 * (c.level - 1));
+}
+function upgradeCost(c) {
+  const d = defById(c.defId);
+  return Math.ceil(d.price * MUTATIONS[c.mutation].mult * 0.04 * Math.pow(1.085, c.level - 1));
+}
+function totalIncome() {
+  let sum = 0;
+  for (const c of state.cars) if (!c.onAuction) sum += carIncome(c);
+  let m = 1;
+  if (state.secondFloor) m *= 1.25;
+  if (state.drone) m *= 1.25;
+  m *= Math.pow(2, state.rebirths);
+  if (Date.now() < state.boostUntil) m *= 2;
+  return sum * m;
+}
+function updateHUD() {
+  $('cash').textContent = fmt(state.cash);
+  $('income-val').textContent = fmt(totalIncome()) + '/s';
+  $('rebirth').textContent = '×' + Math.pow(2, state.rebirths);
+}
+
+/* ---------- Save / load ---------- */
+function save() {
+  try {
+    localStorage.setItem(saveKey, JSON.stringify({
+      cash: state.cash, cars: state.cars, padsUnlocked: state.padsUnlocked,
+      secondFloor: state.secondFloor, drone: state.drone, rebirths: state.rebirths,
+      boostUntil: state.boostUntil, shop: state.shop, shopRestockAt: state.shopRestockAt,
+      uidCounter
+    }));
+  } catch (e) {}
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(saveKey));
+    if (!s) return false;
+    state.cash = typeof s.cash === 'number' ? s.cash : 500;
+    state.cars = Array.isArray(s.cars) ? s.cars : [];
+    state.padsUnlocked = clamp(s.padsUnlocked || 4, 4, 12);
+    state.secondFloor = !!s.secondFloor;
+    state.drone = !!s.drone;
+    state.rebirths = s.rebirths || 0;
+    state.boostUntil = s.boostUntil || 0;
+    state.shop = Array.isArray(s.shop) ? s.shop : [];
+    state.shopRestockAt = s.shopRestockAt || 0;
+    uidCounter = s.uidCounter || state.cars.length;
+    for (const c of state.cars) c.onAuction = false;
+    return true;
+  } catch (e) { return false; }
+}
+setInterval(save, 5000);
+window.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+
+/* ---------- Pads & car meshes ---------- */
+function padPosition(i) {
+  const a = i / 12 * Math.PI * 2;
+  return { x: Math.cos(a) * 13.5, z: Math.sin(a) * 13.5 };
+}
+function freePad() {
+  for (let i = 0; i < state.padsUnlocked; i++) {
+    if (!state.cars.some(c => c.pad === i)) return i;
+  }
+  return -1;
+}
+function updatePadVisuals() {
+  for (let i = 0; i < 12; i++) {
+    const pm = padMeshes[i];
+    const unlocked = i < state.padsUnlocked;
+    const occupied = state.cars.some(c => c.pad === i);
+    if (!unlocked) { pm.ringMat.emissive.set(0x551122); pm.ringMat.emissiveIntensity = 0.5; }
+    else if (occupied) { pm.ringMat.emissive.set(0x39ff88); pm.ringMat.emissiveIntensity = 1.2; }
+    else { pm.ringMat.emissive.set(0x00e5ff); pm.ringMat.emissiveIntensity = 1.4; }
+  }
+}
+function findCarGroup(entry) {
+  const ac = activeCars.find(a => a.entry === entry);
+  return ac ? ac.group : null;
+}
+function addCarToPad(entry) {
+  const d = defById(entry.defId);
+  const group = buildCarMesh(d, entry.mutation);
+  group.userData.uid = entry.uid;
+  applyCarPerks(group, entry.level);
+  const p = padPosition(entry.pad);
+  group.position.set(p.x, 0, p.z);
+  group.rotation.y = Math.atan2(p.z, -p.x);
+  scene.add(group);
+  activeCars.push({ entry, group });
+  updatePadVisuals();
+}
+function removeCarGroup(entry) {
+  const idx = activeCars.findIndex(a => a.entry === entry);
+  if (idx >= 0) {
+    scene.remove(activeCars[idx].group);
+    if (activeCars[idx].group.parent) activeCars[idx].group.parent.remove(activeCars[idx].group);
+    activeCars.splice(idx, 1);
+  }
+  updatePadVisuals();
+}
+function updateCarFX(ac, dt, t) {
+  const g = ac.group, ud = g.userData;
+  if (ud.aura) {
+    const pos = ud.aura.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      let y = pos.getY(i) + dt * 0.4;
+      if (y > 2.1) y = 0.2;
+      pos.setY(i, y);
+    }
+    pos.needsUpdate = true;
+    ud.aura.rotation.y += dt * 0.6;
+  }
+  if (ud.fire) {
+    const pos = ud.fire.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      let y = pos.getY(i) + dt * 1.6;
+      if (y > 2.2) { y = 0.3; pos.setX(i, rand(-2.1, -1.6)); }
+      pos.setY(i, y);
+    }
+    pos.needsUpdate = true;
+  }
+  if (ud.underglow) ud.underglow.material.opacity = 0.25 + 0.15 * Math.sin(t * 4);
+}
+
+/* ---------- Dealership ---------- */
+function restockShop() {
+  state.shop = [];
+  const pool = shuffle([...CAR_DEFS]).slice(0, 6);
+  for (const d of pool) {
+    const mut = rollMutation();
+    state.shop.push({
+      defId: d.id, mutation: mut,
+      stock: randInt(d.stock[0], d.stock[1]),
+      price: Math.round(d.price * MUTATIONS[mut].mult)
+    });
+  }
+  state.shopRestockAt = Date.now() + 60000;
+  renderShop();
+  save();
+}
+function renderShop() {
+  const box = $('shop-cars');
+  box.innerHTML = '';
+  state.shop.forEach((l, i) => {
+    const d = defById(l.defId);
+    const r = RARITIES[d.rarity], m = MUTATIONS[l.mutation];
+    const card = document.createElement('div');
+    card.className = 'car-card' + (l.stock <= 0 ? ' soldout' : '');
+    card.innerHTML =
+      '<div class="cc-head"><span style="color:' + r.css + '">' + r.name + '</span>' +
+      '<span style="color:' + m.css + '">' + m.name + ' ×' + m.mult + '</span></div>' +
+      '<div class="cc-name">' + d.name + '</div>' +
+      '<div class="cc-stats">💵 ' + fmt(l.price) + ' &nbsp;📈 ' + fmt(d.income * m.mult) + '/s &nbsp;📦 stock: ' + l.stock + '</div>';
+    const btn = document.createElement('button');
+    btn.className = 'buy';
+    btn.textContent = l.stock <= 0 ? 'SOLD OUT' : 'Buy — ' + fmt(l.price);
+    btn.disabled = l.stock <= 0;
+    btn.addEventListener('click', () => buyCar(i));
+    card.appendChild(btn);
+    box.appendChild(card);
+  });
+}
+function buyCar(i) {
+  const l = state.shop[i];
+  if (!l || l.stock <= 0) return;
+  const pad = freePad();
+  if (pad < 0) { toast('No free parking slot — unlock more in Upgrades', 'err'); return; }
+  if (state.cash < l.price) { toast('Not enough cash for ' + defById(l.defId).name, 'err'); return; }
+  state.cash -= l.price;
+  l.stock--;
+  const entry = { uid: ++uidCounter, defId: l.defId, mutation: l.mutation, level: 1, pad, onAuction: false };
+  state.cars.push(entry);
+  addCarToPad(entry);
+  Sound.buy();
+  toast('Bought ' + defById(l.defId).name + ' for ' + fmt(l.price), 'ok');
+  save(); renderShop(); renderBase(); updateHUD();
+}
+let lastTickSec = -1;
+function updateRestockTimer() {
+  const remaining = Math.max(0, state.shopRestockAt - Date.now());
+  const sec = Math.ceil(remaining / 1000);
+  $('restock-timer').textContent = 'Restock in ' + sec + 's';
+  $('restock-fill').style.width = (remaining / 600) + '%';
+  if (sec <= 10 && sec !== lastTickSec && sec > 0) { Sound.tick(); lastTickSec = sec; }
+  if (remaining <= 0) { lastTickSec = -1; restockShop(); Sound.restock(); toast('Dealership restocked!', 'ok'); }
+}
+
+/* ---------- Car panel & upgrades ---------- */
+function openCarPanel(entry) {
+  selectedUid = entry.uid;
+  renderCarPanel();
+  $('car-panel').classList.remove('hidden');
+}
+function renderCarPanel() {
+  const entry = state.cars.find(c => c.uid === selectedUid);
+  if (!entry) { $('car-panel').classList.add('hidden'); return; }
+  const d = defById(entry.defId), r = RARITIES[d.rarity], m = MUTATIONS[entry.mutation];
+  $('cp-name').textContent = d.name;
+  $('cp-tags').innerHTML =
+    '<span class="tag" style="color:' + r.css + '">' + r.name + '</span>' +
+    '<span class="tag" style="color:' + m.css + '">' + m.name + ' ×' + m.mult + '</span>' +
+    '<span class="tag">Slot ' + (entry.pad + 1) + '</span>';
+  $('cp-level').textContent = entry.level + ' / 100';
+  $('cp-income').textContent = fmt(carIncome(entry)) + '/s';
+  $('cp-value').textContent = fmt(carValue(entry));
+  const perks = [];
+  perks.push(entry.level >= 25 ? '✅ Neon underglow' : '🔒 Underglow at Lvl 25');
+  perks.push(entry.level >= 50 ? '✅ Golden rims' : '🔒 Golden rims at Lvl 50');
+  perks.push(entry.level >= 100 ? '✅ Fire exhaust' : '🔒 Fire exhaust at Lvl 100');
+  $('cp-perks').innerHTML = perks.join('<br>');
+  const btn = $('cp-upgrade');
+  if (entry.level >= 100) { btn.textContent = 'MAX LEVEL'; btn.disabled = true; }
+  else { btn.textContent = '⬆ Upgrade to Lvl ' + (entry.level + 1) + ' — ' + fmt(upgradeCost(entry)) + ' (+15% income)'; btn.disabled = false; }
+}
+function upgradeSelected() {
+  const entry = state.cars.find(c => c.uid === selectedUid);
+  if (!entry || entry.level >= 100) return;
+  const cost = upgradeCost(entry);
+  if (state.cash < cost) { toast('Not enough cash to upgrade', 'err'); return; }
+  state.cash -= cost;
+  entry.level++;
+  const g = findCarGroup(entry);
+  if (g) applyCarPerks(g, entry.level);
+  Sound.upgrade();
+  save(); renderCarPanel(); updateHUD();
+}
+
+/* ---------- Base upgrades / rebirth / ads ---------- */
+function renderBase() {
+  const padBtn = $('bp-pad');
+  if (state.padsUnlocked >= 12) {
+    $('bp-pad-desc').textContent = 'All 12 parking slots unlocked.';
+    padBtn.textContent = 'MAXED'; padBtn.disabled = true;
+  } else {
+    const cost = PAD_COSTS[state.padsUnlocked];
+    $('bp-pad-desc').textContent = 'Unlock parking slot ' + (state.padsUnlocked + 1) + ' of 12.';
+    padBtn.textContent = 'Unlock — ' + fmt(cost);
+    padBtn.disabled = false;
+  }
+  const floorBtn = $('bp-floor');
+  floorBtn.textContent = state.secondFloor ? 'Owned ✓' : 'Buy — $5M';
+  floorBtn.disabled = state.secondFloor;
+  const droneBtn = $('bp-drone');
+  droneBtn.textContent = state.drone ? 'Owned ✓' : 'Buy — $20M';
+  droneBtn.disabled = state.drone;
+  const rebBtn = $('bp-rebirth');
+  rebBtn.textContent = state.cash >= 100e6 ? 'Rebirth for ×' + Math.pow(2, state.rebirths + 1) : 'Need $100M';
+  rebBtn.disabled = state.cash < 100e6;
+}
+function buyPad() {
+  if (state.padsUnlocked >= 12) return;
+  const cost = PAD_COSTS[state.padsUnlocked];
+  if (state.cash < cost) { toast('Not enough cash for a new slot', 'err'); return; }
+  state.cash -= cost;
+  state.padsUnlocked++;
+  Sound.buy();
+  toast('Parking slot ' + state.padsUnlocked + ' unlocked!', 'ok');
+  updatePadVisuals(); save(); renderBase(); updateHUD();
+}
+function buyFloor() {
+  if (state.secondFloor) return;
+  if (state.cash < 5e6) { toast('Need $5M for the 2nd floor', 'err'); return; }
+  state.cash -= 5e6;
+  state.secondFloor = true;
+  Sound.buy();
+  toast('2nd Floor opened! +25% income', 'ok');
+  save(); renderBase(); updateHUD();
+}
+function buyDrone() {
+  if (state.drone) return;
+  if (state.cash < 20e6) { toast('Need $20M for the drone', 'err'); return; }
+  state.cash -= 20e6;
+  state.drone = true;
+  createDrone();
+  Sound.buy();
+  toast('Auto-Collector Drone deployed! +25% income', 'ok');
+  save(); renderBase(); updateHUD();
+}
+function createDrone() {
+  if (droneGroup) return;
+  droneGroup = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x22262e, metalness: 0.8, roughness: 0.3 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.22, 0.7), bodyMat);
+  body.castShadow = true;
+  droneGroup.add(body);
+  const rotorMat = new THREE.MeshStandardMaterial({ color: 0x11141a, transparent: true, opacity: 0.6 });
+  const rotors = [];
+  for (const dx of [-0.45, 0.45]) for (const dz of [-0.45, 0.45]) {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.08), bodyMat);
+    arm.position.set(dx / 2, 0, dz / 2);
+    arm.rotation.y = Math.atan2(dz, dx);
+    droneGroup.add(arm);
+    const rotor = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.02, 12), rotorMat);
+    rotor.position.set(dx, 0.1, dz);
+    droneGroup.add(rotor);
+    rotors.push(rotor);
+  }
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x39ff88, emissiveIntensity: 2 }));
+  led.position.set(0, -0.05, 0.36);
+  droneGroup.add(led);
+  droneGroup.userData.rotors = rotors;
+  scene.add(droneGroup);
+}
+function updateDrone(dt, t) {
+  if (!droneGroup) return;
+  const a = t * 0.4;
+  droneGroup.position.set(Math.cos(a) * 10, 6 + Math.sin(t * 1.6) * 0.5, Math.sin(a) * 10);
+  droneGroup.rotation.y = -a;
+  for (const r of droneGroup.userData.rotors) r.rotation.y += dt * 40;
+}
+function doRebirth() {
+  if (auction) { toast('Finish the live auction first', 'err'); return; }
+  if (state.cash < 100e6) return;
+  if (!confirm('Rebirth now? Cash and cars reset. You keep slots & base upgrades and gain a permanent ×2 income multiplier.')) return;
+  if (driver) exitDrive();
+  state.rebirths++;
+  state.cash = 1000;
+  for (const c of [...state.cars]) removeCarGroup(c);
+  state.cars = [];
+  selectedUid = null;
+  $('car-panel').classList.add('hidden');
+  Sound.sold();
+  toast('Rebirth #' + state.rebirths + '! Permanent ×' + Math.pow(2, state.rebirths) + ' income', 'ok');
+  save(); renderBase(); updateHUD();
+}
+let adTimer = null;
+function showAd(type) {
+  if (adTimer) return;
+  $('ad-overlay').classList.remove('hidden');
+  $('ad-text').textContent = type === 'boost'
+    ? 'Simulated ad — reward: 2x cash for 30 seconds. Replace showAd() with your SDK.'
+    : 'Simulated ad — reward: instant shop restock. Replace showAd() with your SDK.';
+  let count = 5;
+  $('ad-count').textContent = count;
+  adTimer = setInterval(() => {
+    count--;
+    $('ad-count').textContent = Math.max(0, count);
+    if (count <= 0) closeAd(type);
+  }, 1000);
+  $('ad-skip').onclick = () => closeAd(type);
+}
+function closeAd(type) {
+  if (adTimer) { clearInterval(adTimer); adTimer = null; }
+  $('ad-overlay').classList.add('hidden');
+  if (type === 'boost') {
+    state.boostUntil = Date.now() + 30000;
+    toast('2x Cash Boost active for 30s!', 'ok');
+  } else {
+    restockShop();
+    Sound.restock();
+    toast('Shop instantly restocked!', 'ok');
+  }
+  Sound.coin();
+  save(); updateHUD();
+}
+
+/* =====================================================================
+   LIVE 3D AI AUCTION
+   ===================================================================== */
+const AI_NAMES = ['PixelPete', 'DriftQueen', 'TurboTina', 'NeonNik', 'ApexAndy', 'VelocityVex', 'MidnightM', 'GhostGear'];
+function startAuction(entry) {
+  if (auction) { toast('An auction is already live', 'err'); return; }
+  if (driver && driver.entry === entry) exitDrive();
+  const g = findCarGroup(entry);
+  if (!g) return;
+  const value = carValue(entry);
+  podiumGroup.add(g);
+  g.position.set(0, 0.7, 0);
+  g.rotation.set(0, 0, 0);
+  const bidders = shuffle([...AI_NAMES]).slice(0, 3).map(n => ({ name: n, budget: value * rand(1.2, 3) }));
+  auction = {
+    entry, group: g, value,
+    timeLeft: 20, currentBid: Math.max(1, Math.round(value * 0.4)),
+    leader: 'Opening bid', feed: [], bidders, nextBidIn: 1.5
+  };
+  entry.onAuction = true;
+  $('au-car').textContent = defById(entry.defId).name + ' — ' + MUTATIONS[entry.mutation].name + ' mutation';
+  $('auction-panel').classList.remove('hidden');
+  $('car-panel').classList.add('hidden');
+  renderBidFeed();
+  Sound.auctionStart();
+  toast('Live auction started: ' + defById(entry.defId).name, 'ok');
+}
+function renderBidFeed() {
+  if (!auction) return;
+  $('au-bid-val').textContent = fmt(auction.currentBid);
+  $('bid-feed').innerHTML = auction.feed.map((f, i) =>
+    '<div class="' + (i === 0 ? 'lead' : '') + '">' + f + '</div>').join('');
+}
+function updateAuction(dt) {
+  if (!auction) return;
+  auction.timeLeft -= dt;
+  $('au-timer').textContent = Math.max(0, Math.ceil(auction.timeLeft)) + 's';
+  auction.nextBidIn -= dt;
+  if (auction.nextBidIn <= 0 && auction.timeLeft > 2.5) {
+    const inc = Math.max(1, Math.round(auction.currentBid * rand(0.06, 0.22)));
+    const next = auction.currentBid + inc;
+    const can = auction.bidders.filter(b => b.budget >= next);
+    if (can.length) {
+      const b = choice(can);
+      auction.currentBid = next;
+      auction.leader = b.name;
+      auction.feed.unshift(b.name + ' bid ' + fmt(next));
+      auction.feed = auction.feed.slice(0, 8);
+      Sound.bid();
+      renderBidFeed();
+    }
+    auction.nextBidIn = rand(1.4, 3.2);
+  }
+  if (auction.timeLeft <= 0) endAuction();
+}
+function endAuction() {
+  const a = auction;
+  auction = null;
+  state.cash += a.currentBid;
+  removeCarGroup(a.entry);
+  state.cars = state.cars.filter(c => c.uid !== a.entry.uid);
+  if (selectedUid === a.entry.uid) { selectedUid = null; $('car-panel').classList.add('hidden'); }
+  $('au-car').textContent = 'SOLD to ' + a.leader + '!';
+  $('au-timer').textContent = '✓';
+  $('bid-feed').innerHTML = '<div class="lead">Final bid: ' + fmt(a.currentBid) + ' — proceeds added to your cash.</div>';
+  Sound.sold();
+  toast('Sold ' + defById(a.entry.defId).name + ' for ' + fmt(a.currentBid) + '!', 'ok');
+  setTimeout(() => $('auction-panel').classList.add('hidden'), 4000);
+  save(); updateHUD(); renderBase();
+}
+
+/* =====================================================================
+   TEST DRIVING (cannon-es arcade physics)
+   ===================================================================== */
+const keys = {};
+const touchInput = { gas: false, brake: false, drift: false, steer: 0, throttle: 0 };
+const isTouch = window.matchMedia('(pointer:coarse)').matches;
+function getInput() {
+  let steer = 0;
+  if (keys['KeyA'] || keys['ArrowLeft']) steer -= 1;
+  if (keys['KeyD'] || keys['ArrowRight']) steer += 1;
+  steer = clamp(steer + touchInput.steer, -1, 1);
+  return {
+    steer,
+    gas: !!(keys['KeyW'] || keys['ArrowUp']) || touchInput.gas || touchInput.throttle > 0.25,
+    brake: !!(keys['KeyS'] || keys['ArrowDown']) || touchInput.brake,
+    drift: !!keys['Space'] || touchInput.drift
+  };
+}
+function enterDrive(entry) {
+  if (auction && auction.entry === entry) { toast('This car is in the auction', 'err'); return; }
+  if (driver) exitDrive();
+  const g = findCarGroup(entry);
+  if (!g) return;
+  const cfg = BODY_CONFIG[defById(entry.defId).body];
+  const body = new CANNON.Body({
+    mass: 900, material: matCar,
+    shape: new CANNON.Box(new CANNON.Vec3(2.0, 0.4, cfg.width / 2 + 0.1)),
+    position: new CANNON.Vec3(g.position.x, 1.0, g.position.z)
+  });
+  body.quaternion.setFromEuler(0, g.rotation.y, 0);
+  body.angularDamping = 0.6;
+  body.linearDamping = 0.02;
+  body.allowSleep = false;
+  body.addEventListener('collide', e => {
+    if (Math.abs(e.contact.getImpactVelocityAlongNormal()) > 4) Sound.thud();
+  });
+  world.addBody(body);
+  driver = { entry, group: g, body, speed: 0 };
+  camMode = 'drive';
+  $('car-panel').classList.add('hidden');
+  $('drive-hud').classList.remove('hidden');
+  if (isTouch) $('mobile-controls').classList.remove('hidden');
+  Sound.engineStart();
+  toast('Test drive! WASD / Arrows to drive, Space to drift.', 'ok');
+}
+function exitDrive() {
+  if (!driver) return;
+  const d = driver;
+  world.removeBody(d.body);
+  const p = padPosition(d.entry.pad);
+  d.group.position.set(p.x, 0, p.z);
+  d.group.rotation.set(0, Math.atan2(p.z, -p.x), 0);
+  driver = null;
+  camMode = 'orbit';
+  $('drive-hud').classList.add('hidden');
+  $('mobile-controls').classList.add('hidden');
+  Sound.engineStop();
+  for (const k in keys) keys[k] = false;
+  touchInput.gas = touchInput.brake = touchInput.drift = false;
+  touchInput.steer = touchInput.throttle = 0;
+}
+function applyDriveInput(dt) {
+  const d = driver;
+  if (!d) return;
+  const inp = getInput();
+  const fwd = d.body.quaternion.vmult(new CANNON.Vec3(1, 0, 0));
+  fwd.y = 0; fwd.normalize();
+  const v = d.body.velocity;
+  let vF = v.x * fwd.x + v.z * fwd.z;
+  const latX = v.x - fwd.x * vF, latZ = v.z - fwd.z * vF;
+  const defn = defById(d.entry.defId);
+  const maxSpeed = 22 + 26 * defn.topSpeed;
+  const accel = 9 * defn.accel;
+  if (inp.gas) vF += accel * dt;
+  if (inp.brake) vF -= (vF > 0.5 ? accel * 1.8 : accel * 0.55) * dt;
+  vF *= (1 - 0.3 * dt);
+  vF = clamp(vF, -12, maxSpeed);
+  const grip = inp.drift ? 1.1 : 7.5;
+  const latF = Math.exp(-grip * dt);
+  const speedFactor = clamp(Math.abs(vF) / 6, 0, 1);
+  const yawRate = inp.steer * 2.4 * speedFactor * (vF < -0.5 ? -1 : 1);
+  if (Math.abs(yawRate) > 0.0001) {
+    const dq = new CANNON.Quaternion();
+    dq.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), yawRate * dt);
+    d.body.quaternion = dq.mult(d.body.quaternion);
+    d.body.quaternion.normalize();
+  }
+  d.body.velocity.set(fwd.x * vF + latX * latF, v.y, fwd.z * vF + latZ * latF);
+  d.speed = vF;
+  Sound.engineSet(clamp(Math.abs(vF) / maxSpeed, 0, 1));
+}
+function syncDriverMesh(dt) {
+  const d = driver;
+  if (!d) return;
+  d.group.position.set(d.body.position.x, d.body.position.y - 0.4, d.body.position.z);
+  d.group.quaternion.set(d.body.quaternion.x, d.body.quaternion.y, d.body.quaternion.z, d.body.quaternion.w);
+  const inp = getInput();
+  const cfg = BODY_CONFIG[defById(d.entry.defId).body];
+  const roll = (d.speed || 0) * dt / cfg.wheelR;
+  for (const w of d.group.userData.wheels) {
+    w.spin.rotation.z -= roll;
+    if (w.front) w.group.rotation.y = inp.steer * 0.45;
+  }
+  $('speed').textContent = Math.round(Math.abs(d.speed || 0) * 3.6);
+}
+
+/* ---------- Camera ---------- */
+function updateCamera(dt) {
+  if (camMode === 'drive' && driver) {
+    const p = driver.group.position;
+    const fwd = new THREE.Vector3(1, 0, 0).applyQuaternion(driver.group.quaternion);
+    fwd.y = 0; fwd.normalize();
+    const desired = p.clone().addScaledVector(fwd, -9);
+    desired.y += 4.5;
+    camera.position.lerp(desired, 1 - Math.exp(-4 * dt));
+    camera.lookAt(p.x + fwd.x * 3, p.y + 1.2, p.z + fwd.z * 3);
+  } else {
+    const sp = new THREE.Spherical(orbit.radius, orbit.phi, orbit.theta);
+    camera.position.setFromSpherical(sp).add(orbit.target);
+    camera.lookAt(orbit.target);
+  }
+}
+
+/* ---------- Pointer: orbit + click selection ---------- */
+const raycaster = new THREE.Raycaster();
+function handleClick(e) {
+  const ndc = new THREE.Vector2(
+    (e.clientX / window.innerWidth) * 2 - 1,
+    -(e.clientY / window.innerHeight) * 2 + 1
+  );
+  raycaster.setFromCamera(ndc, camera);
+  const hits = raycaster.intersectObjects(activeCars.map(a => a.group), true);
+  if (hits.length) {
+    let o = hits[0].object;
+    while (o && o.userData.uid === undefined) o = o.parent;
+    if (o && o.userData.uid !== undefined) {
+      const entry = state.cars.find(c => c.uid === o.userData.uid);
+      if (entry) openCarPanel(entry);
+    }
+  }
+}
+function setupPointer() {
+  const el = renderer.domElement;
+  let ptrDown = false, ptrMoved = 0, lastX = 0, lastY = 0;
+  el.addEventListener('pointerdown', e => { ptrDown = true; ptrMoved = 0; lastX = e.clientX; lastY = e.clientY; });
+  window.addEventListener('pointermove', e => {
+    if (!ptrDown) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    ptrMoved += Math.abs(dx) + Math.abs(dy);
+    if (camMode === 'orbit') {
+      orbit.theta -= dx * 0.005;
+      orbit.phi = clamp(orbit.phi - dy * 0.005, 0.25, 1.45);
+    }
+  });
+  window.addEventListener('pointerup', e => {
+    if (ptrDown && ptrMoved < 6 && e.target === el && camMode === 'orbit') handleClick(e);
+    ptrDown = false;
+  });
+  el.addEventListener('wheel', e => {
+    orbit.radius = clamp(orbit.radius * (1 + e.deltaY * 0.001), 12, 90);
+    e.preventDefault();
+  }, { passive: false });
+}
+
+/* ---------- Keyboard & mobile controls ---------- */
+function setupKeys() {
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (driver && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+  });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+}
+function setupTouch() {
+  if (!isTouch) return;
+  const base = $('joy-base'), knob = $('joy-knob');
+  let joyId = null;
+  const move = t => {
+    const r = base.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let dx = t.clientX - cx, dy = t.clientY - cy;
+    const len = Math.hypot(dx, dy), max = 40;
+    if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+    knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    touchInput.steer = dx / max;
+    touchInput.throttle = clamp(-dy / max, 0, 1);
+  };
+  base.addEventListener('touchstart', e => {
+    joyId = e.changedTouches[0].identifier;
+    move(e.changedTouches[0]);
+    e.preventDefault();
+  }, { passive: false });
+  base.addEventListener('touchmove', e => {
+    for (const t of e.changedTouches) if (t.identifier === joyId) { move(t); e.preventDefault(); }
+  }, { passive: false });
+  const end = e => {
+    for (const t of e.changedTouches) if (t.identifier === joyId) {
+      joyId = null;
+      touchInput.steer = 0; touchInput.throttle = 0;
+      knob.style.transform = 'translate(0,0)';
+    }
+  };
+  base.addEventListener('touchend', end);
+  base.addEventListener('touchcancel', end);
+  const hold = (id, prop) => {
+    const el = $(id);
+    el.addEventListener('touchstart', e => { touchInput[prop] = true; e.preventDefault(); }, { passive: false });
+    el.addEventListener('touchend', () => { touchInput[prop] = false; });
+    el.addEventListener('touchcancel', () => { touchInput[prop] = false; });
+  };
+  hold('m-gas', 'gas'); hold('m-brake', 'brake'); hold('m-drift', 'drift');
+}
+
+/* ---------- UI wiring ---------- */
+function setupUI() {
+  $('btn-dealership').onclick = () => $('dealership').classList.toggle('hidden');
+  $('btn-base').onclick = () => { renderBase(); $('base-panel').classList.toggle('hidden'); };
+  $('bp-close').onclick = () => $('base-panel').classList.add('hidden');
+  $('cp-close').onclick = () => $('car-panel').classList.add('hidden');
+  $('cp-upgrade').onclick = upgradeSelected;
+  $('cp-auction').onclick = () => { const e = state.cars.find(c => c.uid === selectedUid); if (e) startAuction(e); };
+  $('cp-drive').onclick = () => { const e = state.cars.find(c => c.uid === selectedUid); if (e) enterDrive(e); };
+  $('btn-exit-car').onclick = exitDrive;
+  $('bp-pad').onclick = buyPad;
+  $('bp-floor').onclick = buyFloor;
+  $('bp-drone').onclick = buyDrone;
+  $('bp-rebirth').onclick = doRebirth;
+  $('bp-ad-boost').onclick = () => showAd('boost');
+  $('bp-ad-restock').onclick = () => showAd('restock');
+}
+
+/* ---------- Main loop ---------- */
+let hudAcc = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+  state.cash += totalIncome() * dt;
+  updateRestockTimer();
+  if (driver) applyDriveInput(dt);
+  world.step(1 / 60, dt, 3);
+  if (driver) syncDriverMesh(dt);
+  for (const ac of activeCars) updateCarFX(ac, dt, t);
+  podiumGroup.rotation.y += dt * (auction ? 1.4 : 0.12);
+  if (auction) updateAuction(dt);
+  updateDrone(dt, t);
+  updateCamera(dt);
+  hudAcc += dt;
+  if (hudAcc > 0.15) {
+    updateHUD();
+    if (!$('base-panel').classList.contains('hidden')) renderBase();
+    hudAcc = 0;
+  }
+  renderer.render(scene, camera);
+}
+
+/* ---------- Init ---------- */
+function init() {
+  initThree();
+  buildWorld();
+  setupUI();
+  setupPointer();
+  setupKeys();
+  setupTouch();
+  const loaded = load();
+  if (loaded) {
+    for (const c of state.cars) addCarToPad(c);
+    if (!state.shop.length || state.shopRestockAt < Date.now()) restockShop();
+    else renderShop();
+    if (state.drone) createDrone();
+  } else {
+    restockShop();
+  }
+  updatePadVisuals();
+  renderBase();
+  updateHUD();
+  captureEnvironment();
+  animate();
+}
+init();
+</script>
+</body>
+</html>
