@@ -1273,6 +1273,7 @@ function doRebirth() {
   if (auction) { toast('Finish the live auction first', 'err'); return; }
   if (state.cash < 100e6) return;
   if (!confirm('Rebirth now? Cash and cars reset. You keep slots & base upgrades and gain a permanent ×2 income multiplier.')) return;
+  if (driver) exitDrive();
   state.rebirths++;
   state.cash = 1000;
   for (const c of [...state.cars]) removeCarGroup(c);
